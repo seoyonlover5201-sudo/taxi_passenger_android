@@ -3,6 +3,9 @@ package kr.co.telecons.sample_android_user
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
+import android.widget.Button
+import android.widget.Toast
+import com.google.gson.Gson
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
 import kr.co.telecons.mzwtaxifarelib.beans.Route
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
@@ -10,14 +13,15 @@ import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
 
 class MainActivity : AppCompatActivity() {
 
-    private var userTaxiSDK = MzwTaxiFare.getInstance()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        userTaxiSDK.Initialize(this)
+        // 1. SDK 초기화 및 기본 정보 설정
+        var initializeResult = MzwTaxiFare.getInstance().Initialize(this)
 
-        userTaxiSDK.SetTaxiCostInfo(
+        // 2. 예상요금 정보 설정
+        MzwTaxiFare.getInstance().SetTaxiCostInfo(
             arrayListOf(
                 TaxiCostInfo(nTaxiType = 0,
                     nBasicRate = 3800,
@@ -34,20 +38,17 @@ class MainActivity : AppCompatActivity() {
             )
         )
 
-        userTaxiSDK.SetRouteDetailData(Route(arrayListOf(),
-                                                arrayListOf(),
-                                                arrayListOf(),
-                                                Route.SummaryData(0,
-                                                    0,
-                                                    0,
-                                                    "",
-                                                    "")
-            )
-        )
+        // 3. 경로탐색 정보설정
+        var sampleJson = assets.open("route_detail_sample.log").bufferedReader().use { it.readText() }
+        var route = Gson().fromJson( sampleJson, Route::class.java)
 
-        userTaxiSDK.GetTaxiExpectedFare()
+        // 현재 오류 있음
+        MzwTaxiFare.getInstance().SetRouteDetailData(route)
 
-        Log.d("KJH", "${userTaxiSDK.GetTaxiExpectedFare()}")
-        
+        findViewById<Button>(R.id.get).setOnClickListener {
+            var fare = MzwTaxiFare.getInstance().GetTaxiExpectedFare()
+            Toast.makeText(this, "예상 요금 : $fare", Toast.LENGTH_LONG).show()
+        }
+
     }
 }
