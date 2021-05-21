@@ -9,9 +9,11 @@ import com.google.gson.Gson
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
 import kr.co.telecons.mzwtaxifarelib.beans.Route
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
+import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
 
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(),
+    OnSearchRouteListener{
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,13 +44,28 @@ class MainActivity : AppCompatActivity() {
         var sampleJson = assets.open("route_detail_sample.log").bufferedReader().use { it.readText() }
         var route = Gson().fromJson( sampleJson, Route::class.java)
 
-        // 현재 오류 있음
-        MzwTaxiFare.getInstance().SetRouteDetailData(route)
+        //경로탐색 요청
+        MzwTaxiFare.getInstance().SearchRoute(
+                        0,
+                        0f,
+                        0f,
+                        126.97060583219705f,
+                        37.55517396004924f,
+                        "목적지",
+                        1,
+                        3,
+                        1,
+                        this
+        )
 
         findViewById<Button>(R.id.get).setOnClickListener {
             var fare = MzwTaxiFare.getInstance().GetTaxiExpectedFare()
             Toast.makeText(this, "예상 요금 : $fare", Toast.LENGTH_LONG).show()
         }
 
+    }
+
+    override fun searchRouteCallback(nStatus: Int) {
+        Toast.makeText(this, "탐색 결과 : $nStatus", Toast.LENGTH_SHORT).show()
     }
 }
