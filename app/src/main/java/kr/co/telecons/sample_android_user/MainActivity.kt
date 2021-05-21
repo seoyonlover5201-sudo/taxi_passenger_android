@@ -57,7 +57,8 @@ class MainActivity : AppCompatActivity(),
                         1,
                         this
         )
-
+        
+        //TODO SearchRoute 탐색 결과가 완료가 된 이후 GetTaxiExpectedFare() 호출 해주세요
         findViewById<Button>(R.id.get).setOnClickListener {
             var fare = MzwTaxiFare.getInstance().GetTaxiExpectedFare()
             Toast.makeText(this, "예상 요금 : $fare", Toast.LENGTH_LONG).show()
