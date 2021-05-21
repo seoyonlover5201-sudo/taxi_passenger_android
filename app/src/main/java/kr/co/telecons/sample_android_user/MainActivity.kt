@@ -40,11 +40,7 @@ class MainActivity : AppCompatActivity(),
             )
         )
 
-        // 3. 경로탐색 정보설정
-        var sampleJson = assets.open("route_detail_sample.log").bufferedReader().use { it.readText() }
-        var route = Gson().fromJson( sampleJson, Route::class.java)
-
-        //경로탐색 요청
+        //3. 경로탐색 요청
         MzwTaxiFare.getInstance().SearchRoute(
                         0,
                         0f,
