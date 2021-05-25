@@ -21,56 +21,61 @@ class MainActivity : AppCompatActivity(),
         setContentView(R.layout.activity_main)
 
         // 1. SDK 초기화 및 기본 정보 설정
-        MzwTaxiFare.getInstance().Initialize(this)
+        var initUserSDK = MzwTaxiFare.getInstance().Initialize(this)
 
-        // 2. 예상요금 정보 설정
-        MzwTaxiFare.getInstance().SetTaxiCostInfo(
-            arrayListOf(
-                TaxiCostInfo(nTaxiType = 0,
-                    nBasicRate = 3800,
-                    nBasicDist = 2000,
-                    nRatePerDist = 100,
-                    nRatePerTime = 100,
-                    nMaxSpeed = 15,
-                    nCalcDistance = 132,
-                    nTimeRate = 31,
-                    fComplexSurcharge= 0.4f,
-                    fNightSurcharge = 0.2f,
-                    fRangeSurcharge = 0.3f,
-                    nCalcType = 0)
+        if(initUserSDK == 1) {
+
+            // 2. 예상요금 정보 설정
+            MzwTaxiFare.getInstance().SetTaxiCostInfo(
+                arrayListOf(
+                    TaxiCostInfo(
+                        nTaxiType = 0,
+                        nBasicRate = 3800,
+                        nBasicDist = 2000,
+                        nRatePerDist = 100,
+                        nRatePerTime = 100,
+                        nMaxSpeed = 15,
+                        nCalcDistance = 132,
+                        nTimeRate = 31,
+                        fComplexSurcharge = 0.4f,
+                        fNightSurcharge = 0.2f,
+                        fRangeSurcharge = 0.3f,
+                        nCalcType = 0
+                    )
+                )
             )
-        )
 
-        //3. 경로탐색 요청
-        MzwTaxiFare.getInstance().SearchRoute(
-                        0,
-                        126.87964299148956f,
-                        37.476829979143496f,
-                        126.8978879297177f,
-                        37.4663542319795f,
-                        "목적지",
-                        1,
-                        3,
-                        1,
-                        this
-        )
+            //3. 경로탐색 요청
+            MzwTaxiFare.getInstance().SearchRoute(
+                0,
+                126.87964299148956f,
+                37.476829979143496f,
+                126.8978879297177f,
+                37.4663542319795f,
+                "목적지",
+                1,
+                3,
+                1,
+                this
+            )
 
-        //TODO SearchRoute 탐색 결과가 완료가 된 이후 GetTaxiExpectedFare() 호출 해주세요
-        taxiexpectedfarebutton.setOnClickListener {
-            var fare = MzwTaxiFare.getInstance().GetTaxiExpectedFare()
-            Toast.makeText(this, "예상 요금 : $fare", Toast.LENGTH_LONG).show()
+            //TODO SearchRoute 탐색 결과가 완료가 된 이후 GetTaxiExpectedFare() 호출 해주세요
+            taxiexpectedfarebutton.setOnClickListener {
+                var fare = MzwTaxiFare.getInstance().GetTaxiExpectedFare()
+                Toast.makeText(this, "예상 요금 : $fare", Toast.LENGTH_LONG).show()
+            }
+
+            getroutedetailbutton.setOnClickListener {
+                //4. 경로 상세 정보 전달
+                var routeDetailData = MzwTaxiFare.getInstance().GetRouteDetailData()
+
+                Log.d("Sample_App_User", "${routeDetailData?.VertexArray}")
+                Log.d("Sample_App_User", "${routeDetailData?.DistanceInfoArray}")
+                Log.d("Sample_App_User", "${routeDetailData?.TollFareInfoArray}")
+                Log.d("Sample_App_User", "${routeDetailData?.Summary}")
+            }
+
         }
-
-        getroutedetailbutton.setOnClickListener {
-            //4. 경로 상세 정보 전달
-            var routeDetailData = MzwTaxiFare.getInstance().GetRouteDetailData()
-            
-            Log.d("Sample_App_User","${routeDetailData?.VertexArray}")
-            Log.d("Sample_App_User","${routeDetailData?.DistanceInfoArray}")
-            Log.d("Sample_App_User","${routeDetailData?.TollFareInfoArray}")
-            Log.d("Sample_App_User","${routeDetailData?.Summary}")
-        }
-
     }
 
     override fun searchRouteCallback(nStatus: Int) {
