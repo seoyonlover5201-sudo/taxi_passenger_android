@@ -43,16 +43,19 @@ class MainActivity : AppCompatActivity(),
         //3. 경로탐색 요청
         MzwTaxiFare.getInstance().SearchRoute(
                         0,
-                        0f,
-                        0f,
-                        126.97060583219705f,
-                        37.55517396004924f,
+                        126.87964299148956f,
+                        37.476829979143496f,
+                        126.8978879297177f,
+                        37.4663542319795f,
                         "목적지",
                         1,
                         3,
                         1,
                         this
         )
+
+        //4. 경로 상세 정보 전달
+        var routeDetailData = MzwTaxiFare.getInstance().GetRouteDetailData()
         
         //TODO SearchRoute 탐색 결과가 완료가 된 이후 GetTaxiExpectedFare() 호출 해주세요
         findViewById<Button>(R.id.get).setOnClickListener {
