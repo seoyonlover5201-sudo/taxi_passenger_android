@@ -6,6 +6,7 @@ import android.util.Log
 import android.widget.Button
 import android.widget.Toast
 import com.google.gson.Gson
+import kotlinx.android.synthetic.main.activity_main.*
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
 import kr.co.telecons.mzwtaxifarelib.beans.Route
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
@@ -20,7 +21,7 @@ class MainActivity : AppCompatActivity(),
         setContentView(R.layout.activity_main)
 
         // 1. SDK 초기화 및 기본 정보 설정
-        var initializeResult = MzwTaxiFare.getInstance().Initialize(this)
+        MzwTaxiFare.getInstance().Initialize(this)
 
         // 2. 예상요금 정보 설정
         MzwTaxiFare.getInstance().SetTaxiCostInfo(
@@ -54,18 +55,26 @@ class MainActivity : AppCompatActivity(),
                         this
         )
 
-        //4. 경로 상세 정보 전달
-        var routeDetailData = MzwTaxiFare.getInstance().GetRouteDetailData()
-        
         //TODO SearchRoute 탐색 결과가 완료가 된 이후 GetTaxiExpectedFare() 호출 해주세요
-        findViewById<Button>(R.id.get).setOnClickListener {
+        taxiexpectedfarebutton.setOnClickListener {
             var fare = MzwTaxiFare.getInstance().GetTaxiExpectedFare()
             Toast.makeText(this, "예상 요금 : $fare", Toast.LENGTH_LONG).show()
+        }
+
+        getroutedetailbutton.setOnClickListener {
+            //4. 경로 상세 정보 전달
+            var routeDetailData = MzwTaxiFare.getInstance().GetRouteDetailData()
+            
+            Log.d("Sample_App_User","${routeDetailData?.VertexArray}")
+            Log.d("Sample_App_User","${routeDetailData?.DistanceInfoArray}")
+            Log.d("Sample_App_User","${routeDetailData?.TollFareInfoArray}")
+            Log.d("Sample_App_User","${routeDetailData?.Summary}")
         }
 
     }
 
     override fun searchRouteCallback(nStatus: Int) {
-        Toast.makeText(this, "탐색 결과 : $nStatus", Toast.LENGTH_SHORT).show()
+        //TODO SDK 기사와 리턴값이 동일합니다
+        Log.d("Sample_App_User","탐색 결과 : $nStatus")
     }
 }
