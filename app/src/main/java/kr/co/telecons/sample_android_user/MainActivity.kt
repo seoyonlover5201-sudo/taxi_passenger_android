@@ -16,17 +16,20 @@ import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
 class MainActivity : AppCompatActivity(),
     OnSearchRouteListener{
 
+    var mSearchResult : Int = 0;
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         // 1. SDK 초기화 및 기본 정보 설정
         var initUserSDK = MzwTaxiFare.getInstance().Initialize(this)
+        Log.d("Sample_App_User", "초기화 결과 : $initUserSDK")
 
         if(initUserSDK == 1) {
 
             // 2. 예상요금 정보 설정
-            MzwTaxiFare.getInstance().SetTaxiCostInfo(
+            var isSetTaxiCost = MzwTaxiFare.getInstance().SetTaxiCostInfo(
                 arrayListOf(
                     TaxiCostInfo(
                         nTaxiType = 0,
@@ -45,27 +48,36 @@ class MainActivity : AppCompatActivity(),
                 )
             )
 
-            //3. 경로탐색 요청
-            MzwTaxiFare.getInstance().SearchRoute(
-                0,
-                126.87964299148956f,
-                37.476829979143496f,
-                126.8978879297177f,
-                37.4663542319795f,
-                "목적지",
-                1,
-                3,
-                1,
-                this
-            )
+            Log.d("Sample_App_User", "예상요금 정보 설정 결과 : $isSetTaxiCost")
 
-            //TODO SearchRoute 탐색 결과가 완료가 된 이후 GetTaxiExpectedFare() 호출 해주세요
-            taxiexpectedfarebutton.setOnClickListener {
+            if(isSetTaxiCost == 1) {
+                //3. 경로탐색 요청
+                MzwTaxiFare.getInstance().SearchRoute(
+                    0,
+                    126.87964299148956f,
+                    37.476829979143496f,
+                    126.8978879297177f,
+                    37.4663542319795f,
+                    "목적지",
+                    1,
+                    3,
+                    1,
+                    this
+                )
+            }
+        }
+
+        //TODO SearchRoute 탐색 결과가 완료가 된 이후 GetTaxiExpectedFare() 호출 해주세요
+        taxi_expected_fare_button.setOnClickListener {
+            if( mSearchResult == 2) {
                 var fare = MzwTaxiFare.getInstance().GetTaxiExpectedFare()
                 Toast.makeText(this, "예상 요금 : $fare", Toast.LENGTH_LONG).show()
             }
+        }
 
-            getroutedetailbutton.setOnClickListener {
+        //TODO SearchRoute 탐색 결과가 완료가 된 이후 GetRouteDetailData() 호출 해주세요
+        get_route_detail_button.setOnClickListener {
+            if( mSearchResult == 2) {
                 //4. 경로 상세 정보 전달
                 var routeDetailData = MzwTaxiFare.getInstance().GetRouteDetailData()
 
@@ -74,12 +86,12 @@ class MainActivity : AppCompatActivity(),
                 Log.d("Sample_App_User", "${routeDetailData?.TollFareInfoArray}")
                 Log.d("Sample_App_User", "${routeDetailData?.Summary}")
             }
-
         }
     }
 
     override fun searchRouteCallback(nStatus: Int) {
         //TODO SDK 기사와 리턴값이 동일합니다
-        Log.d("Sample_App_User","탐색 결과 : $nStatus")
+        mSearchResult = nStatus
+        Log.d("Sample_App_User","탐색 결과 : $mSearchResult")
     }
 }
