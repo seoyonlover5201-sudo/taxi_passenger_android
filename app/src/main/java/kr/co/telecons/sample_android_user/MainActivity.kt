@@ -58,34 +58,6 @@ class MainActivity : AppCompatActivity(),
                         fNightSurcharge = 0.2f,
                         fRangeSurcharge = 0.3f,
                         nCalcType = 0
-                    ),
-                    TaxiCostInfo(
-                        nTaxiType = 0,
-                        nBasicRate = 5800,
-                        nBasicDist = 2000,
-                        nRatePerDist = 100,
-                        nRatePerTime = 100,
-                        nMaxSpeed = 15,
-                        nCalcDistance = 132,
-                        nTimeRate = 31,
-                        fComplexSurcharge = 0.4f,
-                        fNightSurcharge = 0.2f,
-                        fRangeSurcharge = 0.3f,
-                        nCalcType = 0
-                    ),
-                    TaxiCostInfo(
-                        nTaxiType = 0,
-                        nBasicRate = 6800,
-                        nBasicDist = 2000,
-                        nRatePerDist = 100,
-                        nRatePerTime = 100,
-                        nMaxSpeed = 15,
-                        nCalcDistance = 132,
-                        nTimeRate = 31,
-                        fComplexSurcharge = 0.4f,
-                        fNightSurcharge = 0.2f,
-                        fRangeSurcharge = 0.3f,
-                        nCalcType = 0
                     )
                 )
             )
