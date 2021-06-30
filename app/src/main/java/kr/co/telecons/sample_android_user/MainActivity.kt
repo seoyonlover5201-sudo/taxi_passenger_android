@@ -47,6 +47,20 @@ class MainActivity : AppCompatActivity(),
                     ),
                     TaxiCostInfo(
                         nTaxiType = 0,
+                        nBasicRate = 3800,
+                        nBasicDist = 2000,
+                        nRatePerDist = 100,
+                        nRatePerTime = 100,
+                        nMaxSpeed = 15,
+                        nCalcDistance = 132,
+                        nTimeRate = 31,
+                        fComplexSurcharge = 0.4f,
+                        fNightSurcharge = 0.2f,
+                        fRangeSurcharge = 0.3f,
+                        nCalcType = 0
+                    ),
+                    TaxiCostInfo(
+                        nTaxiType = 0,
                         nBasicRate = 4800,
                         nBasicDist = 2000,
                         nRatePerDist = 100,
@@ -84,8 +98,16 @@ class MainActivity : AppCompatActivity(),
         //TODO SearchRoute 탐색 결과가 완료가 된 이후 GetTaxiExpectedFare() 호출 해주세요
         taxi_expected_fare_button.setOnClickListener {
             if( mSearchResult == 2) {
-                var fare = MzwTaxiFare.getInstance().GetTaxiExpectedFare()
-                Log.d("jsjung", "$fare")
+                var fare = MzwTaxiFare.getInstance().GetTaxiExpectedFare(bUpdate = true)
+                Log.d("Sample_App_User", "$fare")
+                Toast.makeText(this, "예상 요금 : $fare", Toast.LENGTH_LONG).show()
+            }
+        }
+
+        taxi_expected_fare_button2.setOnClickListener {
+            if( mSearchResult == 2) {
+                var fare = MzwTaxiFare.getInstance().GetTaxiExpectedFare(bUpdate = false)
+                Log.d("Sample_App_User", "$fare")
                 Toast.makeText(this, "예상 요금 : $fare", Toast.LENGTH_LONG).show()
             }
         }
@@ -101,6 +123,29 @@ class MainActivity : AppCompatActivity(),
                 Log.d("Sample_App_User", "${routeDetailData?.TollFareInfoArray}")
                 Log.d("Sample_App_User", "${routeDetailData?.Summary}")
             }
+        }
+
+        change_setting.setOnClickListener {
+            var isSetTaxiCost = MzwTaxiFare.getInstance().SetTaxiCostInfo(
+                arrayListOf(
+                    TaxiCostInfo(
+                        nTaxiType = 0,
+                        nBasicRate = 10000,
+                        nBasicDist = 2000,
+                        nRatePerDist = 100,
+                        nRatePerTime = 100,
+                        nMaxSpeed = 15,
+                        nCalcDistance = 132,
+                        nTimeRate = 31,
+                        fComplexSurcharge = 0.4f,
+                        fNightSurcharge = 0.2f,
+                        fRangeSurcharge = 0.3f,
+                        nCalcType = 0
+                    )
+                )
+            )
+
+            Log.d("Sample_App_User", "예상요금 정보 설정 변 결과 : $isSetTaxiCost")
         }
     }
 
