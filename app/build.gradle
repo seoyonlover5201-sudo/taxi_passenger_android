@@ -51,7 +51,7 @@ repositories {
 dependencies {
     //TODO SDK 연동시 의존성이 있어 추가해야 되는 항목
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation 'kr.co.telecons.mzwtaxifare:MzwTaxiFareLib-release_0.13:0.13@aar'
+    implementation 'kr.co.telecons.mzwtaxifare:MzwTaxiFareLib-release_0.14:0.14@aar'
     implementation 'com.google.code.gson:gson:2.8.6'
     implementation 'com.android.support:multidex:1.0.3'
     // JSON Simple

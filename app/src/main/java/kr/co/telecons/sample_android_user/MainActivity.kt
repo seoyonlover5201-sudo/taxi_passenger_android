@@ -3,12 +3,9 @@ package kr.co.telecons.sample_android_user
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
-import android.widget.Button
-import android.widget.Toast
-import com.google.gson.Gson
 import kotlinx.android.synthetic.main.activity_main.*
-import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
-import kr.co.telecons.mzwtaxifarelib.beans.Route
+import kr.co.telecons.exception.SearchError
+import kr.co.telecons.mzwtaxifarelib.*
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
 import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
 
@@ -27,7 +24,6 @@ class MainActivity : AppCompatActivity(),
         Log.d("Sample_App_User", "초기화 결과 : $initUserSDK")
 
         if(initUserSDK == 1) {
-
             // 2. 예상요금 정보 설정
             var isSetTaxiCost = MzwTaxiFare.getInstance().SetTaxiCostInfo(
                 arrayListOf(
@@ -75,54 +71,26 @@ class MainActivity : AppCompatActivity(),
                     )
                 )
             )
-
             Log.d("Sample_App_User", "예상요금 정보 설정 결과 : $isSetTaxiCost")
-
-            if(isSetTaxiCost == 1) {
-                //3. 경로탐색 요청
-                MzwTaxiFare.getInstance().SearchRoute(
-                    0,
-                    126.91986912619642f,
-                    37.52776925042132f,
-                    127.1901162417291f,
-                    35.14013045199975f,
-                    "목적지",
-                    1,
-                    3,
-                    1,
-                    this
-                )
-            }
         }
 
-        //TODO SearchRoute 탐색 결과가 완료가 된 이후 GetTaxiExpectedFare() 호출 해주세요
-        taxi_expected_fare_button.setOnClickListener {
-            if( mSearchResult == 2) {
-                var fare = MzwTaxiFare.getInstance().GetTaxiExpectedFare(bUpdate = true)
-                Log.d("Sample_App_User", "$fare")
-                Toast.makeText(this, "예상 요금 : $fare", Toast.LENGTH_LONG).show()
-            }
-        }
+        button_search_routes.setOnClickListener {
 
-        taxi_expected_fare_button2.setOnClickListener {
-            if( mSearchResult == 2) {
-                var fare = MzwTaxiFare.getInstance().GetTaxiExpectedFare(bUpdate = false)
-                Log.d("Sample_App_User", "$fare")
-                Toast.makeText(this, "예상 요금 : $fare", Toast.LENGTH_LONG).show()
-            }
-        }
-
-        //TODO SearchRoute 탐색 결과가 완료가 된 이후 GetRouteDetailData() 호출 해주세요
-        get_route_detail_button.setOnClickListener {
-            if( mSearchResult == 2) {
-                //4. 경로 상세 정보 전달
-                var routeDetailData = MzwTaxiFare.getInstance().GetRouteDetailData()
-
-                Log.d("Sample_App_User", "${routeDetailData?.VertexArray}")
-                Log.d("Sample_App_User", "${routeDetailData?.DistanceInfoArray}")
-                Log.d("Sample_App_User", "${routeDetailData?.TollFareInfoArray}")
-                Log.d("Sample_App_User", "${routeDetailData?.Summary}")
-            }
+            MzwTaxiFare.getInstance().searchRouteByOptions(
+                context = this,
+                request = MzwTaxiFareModel.SearchRequest(
+                    options = listOf(MzwTaxiFareModel.SearchOption.RecommandWithTraffic, MzwTaxiFareModel.SearchOption.Shortest, MzwTaxiFareModel.SearchOption.FreeWithTraffic),
+                    startX = 126.639127,
+                    startY = 37.460647,
+                    endX = 127.023821,
+                    endY = 37.502082,
+                    carType = MzwTaxiFareModel.CarType.small,
+                    oilType = MzwTaxiFareModel.OilType.lpg,
+                    hipass = MzwTaxiFareModel.Hipass.use,
+                    areaCode = MzwTaxiFareModel.AreaCode.cheonan
+                ),
+                onSearchRouteListener = this
+            )
         }
 
         change_setting.setOnClickListener {
@@ -144,9 +112,48 @@ class MainActivity : AppCompatActivity(),
                     )
                 )
             )
-
             Log.d("Sample_App_User", "예상요금 정보 설정 변 결과 : $isSetTaxiCost")
         }
+    }
+
+    override fun search(error: Throwable) {
+        when(error) {
+            SearchError.internalServerError -> {
+                Log.d("Sample_App_User", "경로 탐색 오류")
+            }
+            SearchError.deviceNetworkError -> {
+                Log.d("Sample_App_User", "스마트폰 인터넷이 연결되어 있지 않음")
+            }
+            SearchError.sendRouteDataError -> {
+                Log.d("Sample_App_User", "파라미터 오류")
+            }
+            SearchError.receiveRouteDataError -> {
+                Log.d("Sample_App_User", "수신 경로 데이터 오류")
+            }
+            SearchError.closeDestinationError -> {
+                Log.d("Sample_App_User", "목적지 까지의 거리가 너무 가깝습니다.")
+            }
+            SearchError.timeoutError -> {
+                Log.d("Sample_App_User", "서버 연결 타임아웃 오류")
+            }
+        }
+    }
+
+    override fun search(response: Map<MzwTaxiFareModel.SearchOption, MzwTaxiFareModel.SearchResponse>) {
+
+
+
+        response.keys.forEach {
+
+            Log.d("Sample_App_User", "오홍 ------------------------------------------")
+            Log.d("Sample_App_User", "오홍 $it")
+            Log.d("Sample_App_User", "오홍 ${response[it]?.totalDistance}")
+            Log.d("Sample_App_User", "오홍 ${response[it]?.totalTime}")
+
+
+        }
+
+
     }
 
     override fun searchRouteCallback(nStatus: Int) {
