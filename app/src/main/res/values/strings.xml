@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">sample_android_user</string>
+    <string name="tmap_api_key">l7xxb412b96cbeb4411498f23642bcd1e696</string>
 </resources>

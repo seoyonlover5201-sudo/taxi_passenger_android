@@ -1,9 +1,17 @@
 package kr.co.telecons.sample_android_user
 
+import android.graphics.Color
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
+import com.skt.Tmap.TMapPoint
+import com.skt.Tmap.TMapPolyLine
+import com.skt.Tmap.TMapView
 import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.sync.Semaphore
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mzwtaxifarelib.*
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
@@ -12,8 +20,7 @@ import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
 
 class MainActivity : AppCompatActivity(),
     OnSearchRouteListener{
-
-    var mSearchResult : Int = 0;
+    private var tmapView : TMapView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -82,8 +89,8 @@ class MainActivity : AppCompatActivity(),
                     options = listOf(MzwTaxiFareModel.SearchOption.RecommandWithTraffic, MzwTaxiFareModel.SearchOption.Shortest, MzwTaxiFareModel.SearchOption.FreeWithTraffic),
                     startX = 126.639127,
                     startY = 37.460647,
-                    endX = 127.023821,
-                    endY = 37.502082,
+                    endX = 127.2454416,
+                    endY = 37.6590954,
                     carType = MzwTaxiFareModel.CarType.small,
                     oilType = MzwTaxiFareModel.OilType.lpg,
                     hipass = MzwTaxiFareModel.Hipass.use,
@@ -114,6 +121,13 @@ class MainActivity : AppCompatActivity(),
             )
             Log.d("Sample_App_User", "예상요금 정보 설정 변 결과 : $isSetTaxiCost")
         }
+
+
+
+        tmapView = TMapView(this)
+        tmapView?.setSKTMapApiKey(resources.getString(R.string.tmap_api_key))
+        layouy_map.addView(tmapView)
+
     }
 
     override fun search(error: Throwable) {
@@ -140,25 +154,35 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun search(response: Map<MzwTaxiFareModel.SearchOption, MzwTaxiFareModel.SearchResponse>) {
+        response.keys.forEach { searchOption ->
+            var polyLine = TMapPolyLine()
+            // 소통정보
+            if(searchOption == MzwTaxiFareModel.SearchOption.RecommandWithTraffic) {
+                polyLine.lineColor = Color.BLUE
+                polyLine.outLineColor = Color.BLUE
+            }else{
+                polyLine.lineColor = Color.LTGRAY
+                polyLine.outLineColor = Color.DKGRAY
+            }
 
+            polyLine.lineWidth = 2F
 
+            var item = response[searchOption]
+            item?.route?.VertexArray?.forEach { data ->
+                polyLine.addLinePoint(TMapPoint(data.dY, data.dX))
+            }
 
-        response.keys.forEach {
+            tmapView?.run {
+                this.addTMapPolyLine("route_${searchOption}", polyLine)
+            } ?: run {
+                Log.d("Sample_App_User", "Tmap View가 없음.")
+            }
 
-            Log.d("Sample_App_User", "오홍 ------------------------------------------")
-            Log.d("Sample_App_User", "오홍 $it")
-            Log.d("Sample_App_User", "오홍 ${response[it]?.totalDistance}")
-            Log.d("Sample_App_User", "오홍 ${response[it]?.totalTime}")
 
 
         }
-
-
     }
 
     override fun searchRouteCallback(nStatus: Int) {
-        //TODO SDK 기사와 리턴값이 동일합니다
-        mSearchResult = nStatus
-        Log.d("Sample_App_User","탐색 결과 : $mSearchResult")
     }
 }
