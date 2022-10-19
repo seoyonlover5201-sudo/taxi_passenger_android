@@ -240,9 +240,6 @@ class MainActivity : AppCompatActivity(),
                     polyLine.lineColor = Color.RED
                     polyLine.outLineColor = Color.RED
                 }
-                else -> {
-                    return@forEachIndexed
-                }
             }
 
             // TrafficInfoData의 nStartVertexIndex, nEndVertexIndex를 사용하여 VertexArray의 좌표를 획득 및 소통정보를 Draw 해주세요.
