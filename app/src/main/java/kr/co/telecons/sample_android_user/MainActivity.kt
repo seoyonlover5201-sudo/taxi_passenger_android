@@ -8,10 +8,6 @@ import com.skt.Tmap.TMapPoint
 import com.skt.Tmap.TMapPolyLine
 import com.skt.Tmap.TMapView
 import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.sync.Semaphore
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mzwtaxifarelib.*
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
