@@ -11,6 +11,7 @@ import kotlinx.android.synthetic.main.activity_main.*
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mzwtaxifarelib.*
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
+import kr.co.telecons.mzwtaxifarelib.beans.Waypoint
 import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
 
 
@@ -80,6 +81,9 @@ class MainActivity : AppCompatActivity(),
         // TODO: 경로 옵션 별 경로 탐색
         button_search_routes.setOnClickListener {
             searchRouteByOptions()
+        }
+        button_waypoint_routes.setOnClickListener {
+            searchWaypointByOption()
         }
 
         change_setting.setOnClickListener {
@@ -202,6 +206,41 @@ class MainActivity : AppCompatActivity(),
                 startY = 37.5547845,
                 endX = 127.1478982,
                 endY = 36.8097455,
+                waypoint = arrayListOf(),
+                carType = MzwTaxiFareModel.CarType.small,
+                oilType = MzwTaxiFareModel.OilType.lpg,
+                hipass = MzwTaxiFareModel.Hipass.use,
+                areaCode = MzwTaxiFareModel.AreaCode.cheonan
+            ),
+            onSearchRouteListener = this
+        )
+    }
+
+    private fun searchWaypointByOption(){
+        MzwTaxiFare.getInstance().searchRouteByOptions(
+            context = this,
+            request = MzwTaxiFareModel.SearchRequest(
+                options = listOf(
+                    MzwTaxiFareModel.SearchOption.RecommandWithTraffic,
+                    MzwTaxiFareModel.SearchOption.Shortest,
+                    MzwTaxiFareModel.SearchOption.MinTimeWithTraffic
+                ),
+                startX = 126.968832,
+                startY = 37.5547845,
+                endX = 127.1478982,
+                endY = 36.8097455,
+                waypoint = arrayListOf(
+                    Waypoint(
+                        dWaypointX = 126.889508333,
+                        dWaypointY = 37.4659944444,
+                        szWaypointName = "경유지1"
+                    ),
+                    Waypoint(
+                        dWaypointX = 126.8818359375,
+                        dWaypointY = 37.479183197021484,
+                        szWaypointName = "경유지2"
+                    )
+                ),
                 carType = MzwTaxiFareModel.CarType.small,
                 oilType = MzwTaxiFareModel.OilType.lpg,
                 hipass = MzwTaxiFareModel.Hipass.use,
