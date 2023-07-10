@@ -12,6 +12,7 @@ import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mzwtaxifarelib.*
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
 import kr.co.telecons.mzwtaxifarelib.beans.Waypoint
+import kr.co.telecons.mzwtaxifarelib.beans.TaxiExcharge
 import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
 
 
@@ -76,6 +77,36 @@ class MainActivity : AppCompatActivity(),
                 )
             )
             Log.d("Sample_App_User", "예상요금 정보 설정 결과 : $isSetTaxiCost")
+
+            MzwTaxiFare.getInstance().SetTaxiNightExchargeRate(
+                arrayOf(
+                    TaxiExcharge(
+                        nTime = 0,
+                        fRate = 0.2f
+                    ),TaxiExcharge(
+                        nTime = 1,
+                        fRate = 0.2f
+                    ),TaxiExcharge(
+                        nTime = 2,
+                        fRate = 0.3f
+                    ),TaxiExcharge(
+                        nTime = 3,
+                        fRate = 0.3f
+                    ),TaxiExcharge(
+                        nTime = 15,
+                        fRate = 40.5f
+                    ),TaxiExcharge(
+                        nTime = 16,
+                        fRate = 40.5f
+                    ),TaxiExcharge(
+                        nTime = 22,
+                        fRate = 0.1f
+                    ),TaxiExcharge(
+                        nTime = 23,
+                        fRate = 0.1f
+                    )
+                )
+            )
         }
 
         // TODO: 경로 옵션 별 경로 탐색
