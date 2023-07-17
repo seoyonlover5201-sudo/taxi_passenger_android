@@ -11,8 +11,8 @@ import kotlinx.android.synthetic.main.activity_main.*
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mzwtaxifarelib.*
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
-//import kr.co.telecons.mzwtaxifarelib.beans.Waypoint
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiExcharge
+//import kr.co.telecons.mzwtaxifarelib.beans.Waypoint
 import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
 
 
@@ -34,41 +34,41 @@ class MainActivity : AppCompatActivity(),
                 arrayListOf(
                     TaxiCostInfo(
                         nTaxiType = 0,
-                        nBasicRate = 3800,
-                        nBasicDist = 2000,
-                        nRatePerDist = 100,
-                        nRatePerTime = 100,
-                        nMaxSpeed = 15,
-                        nCalcDistance = 132,
-                        nTimeRate = 31,
-                        fComplexSurcharge = 0.4f,
-                        fNightSurcharge = 0.2f,
-                        fRangeSurcharge = 0.3f,
-                        nCalcType = 0
-                    ),
-                    TaxiCostInfo(
-                        nTaxiType = 0,
-                        nBasicRate = 3800,
-                        nBasicDist = 2000,
-                        nRatePerDist = 100,
-                        nRatePerTime = 100,
-                        nMaxSpeed = 15,
-                        nCalcDistance = 132,
-                        nTimeRate = 31,
-                        fComplexSurcharge = 0.4f,
-                        fNightSurcharge = 0.2f,
-                        fRangeSurcharge = 0.3f,
-                        nCalcType = 0
-                    ),
-                    TaxiCostInfo(
-                        nTaxiType = 0,
                         nBasicRate = 4800,
-                        nBasicDist = 2000,
+                        nBasicDist = 1600,
                         nRatePerDist = 100,
                         nRatePerTime = 100,
                         nMaxSpeed = 15,
-                        nCalcDistance = 132,
-                        nTimeRate = 31,
+                        nCalcDistance = 131,
+                        nTimeRate = 30,
+                        fComplexSurcharge = 0.4f,
+                        fNightSurcharge = 0.2f,
+                        fRangeSurcharge = 0.3f,
+                        nCalcType = 0
+                    ),
+                    TaxiCostInfo(
+                        nTaxiType = 0,
+                        nBasicRate = 5800,
+                        nBasicDist = 1600,
+                        nRatePerDist = 120,
+                        nRatePerTime = 120,
+                        nMaxSpeed = 15,
+                        nCalcDistance = 131,
+                        nTimeRate = 30,
+                        fComplexSurcharge = 0.4f,
+                        fNightSurcharge = 0.2f,
+                        fRangeSurcharge = 0.3f,
+                        nCalcType = 0
+                    ),
+                    TaxiCostInfo(
+                        nTaxiType = 0,
+                        nBasicRate = 6700,
+                        nBasicDist = 1600,
+                        nRatePerDist = 100,
+                        nRatePerTime = 100,
+                        nMaxSpeed = 15,
+                        nCalcDistance = 131,
+                        nTimeRate = 30,
                         fComplexSurcharge = 0.4f,
                         fNightSurcharge = 0.2f,
                         fRangeSurcharge = 0.3f,
@@ -76,37 +76,42 @@ class MainActivity : AppCompatActivity(),
                     )
                 )
             )
-            Log.d("Sample_App_User", "예상요금 정보 설정 결과 : $isSetTaxiCost")
 
-            MzwTaxiFare.getInstance().SetTaxiNightExchargeRate(
-                arrayOf(
-                    TaxiExcharge(
+            MzwTaxiFare.getInstance().SetTaxiExchargeRate(
+                arrayOf(TaxiExcharge.TaxiExchargeRate(
                         nTime = 0,
-                        fRate = 0.2f
-                    ),TaxiExcharge(
+                        fComplexRate = 0.2f,
+                        fTimeRate = 0.2f
+                    ),
+                    TaxiExcharge.TaxiExchargeRate(
                         nTime = 1,
-                        fRate = 0.2f
-                    ),TaxiExcharge(
+                        fComplexRate = 0.2f,
+                        fTimeRate = 0.2f
+                    ),
+                    TaxiExcharge.TaxiExchargeRate(
                         nTime = 2,
-                        fRate = 0.3f
-                    ),TaxiExcharge(
+                        fComplexRate = 0.3f,
+                        fTimeRate = 0.3f
+                    ),
+                    TaxiExcharge.TaxiExchargeRate(
                         nTime = 3,
-                        fRate = 0.3f
-                    ),TaxiExcharge(
-                        nTime = 15,
-                        fRate = 40.5f
-                    ),TaxiExcharge(
-                        nTime = 16,
-                        fRate = 40.5f
-                    ),TaxiExcharge(
+                        fComplexRate = 0.3f,
+                        fTimeRate = 0.3f
+                    ),
+                    TaxiExcharge.TaxiExchargeRate(
                         nTime = 22,
-                        fRate = 0.1f
-                    ),TaxiExcharge(
+                        fComplexRate = 0.1f,
+                        fTimeRate = 0.1f
+                    ),
+                    TaxiExcharge.TaxiExchargeRate(
                         nTime = 23,
-                        fRate = 0.1f
+                        fComplexRate = 0.1f,
+                        fTimeRate = 0.1f
                     )
                 )
             )
+
+            Log.d("Sample_App_User", "예상요금 정보 설정 결과 : $isSetTaxiCost")
         }
 
         // TODO: 경로 옵션 별 경로 탐색
@@ -122,13 +127,13 @@ class MainActivity : AppCompatActivity(),
                 arrayListOf(
                     TaxiCostInfo(
                         nTaxiType = 0,
-                        nBasicRate = 10000,
-                        nBasicDist = 2000,
+                        nBasicRate = 4800,
+                        nBasicDist = 1600,
                         nRatePerDist = 100,
                         nRatePerTime = 100,
                         nMaxSpeed = 15,
-                        nCalcDistance = 132,
-                        nTimeRate = 31,
+                        nCalcDistance = 131,
+                        nTimeRate = 30,
                         fComplexSurcharge = 0.4f,
                         fNightSurcharge = 0.2f,
                         fRangeSurcharge = 0.3f,
