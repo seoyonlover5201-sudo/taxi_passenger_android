@@ -11,8 +11,6 @@ import kotlinx.android.synthetic.main.activity_main.*
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mzwtaxifarelib.*
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
-import kr.co.telecons.mzwtaxifarelib.beans.TaxiExcharge
-//import kr.co.telecons.mzwtaxifarelib.beans.Waypoint
 import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
 
 
@@ -28,7 +26,7 @@ class MainActivity : AppCompatActivity(),
         var initUserSDK = MzwTaxiFare.getInstance().Initialize(this)
         Log.d("Sample_App_User", "초기화 결과 : $initUserSDK")
 
-        if(initUserSDK == 1) {
+        if (initUserSDK == 1) {
             // 2. 예상요금 정보 설정
             var isSetTaxiCost = MzwTaxiFare.getInstance().SetTaxiCostInfo(
                 arrayListOf(
@@ -41,13 +39,18 @@ class MainActivity : AppCompatActivity(),
                         nMaxSpeed = 15,
                         nCalcDistance = 131,
                         nTimeRate = 30,
-                        fComplexSurcharge = 0.4f,
-                        fNightSurcharge = 0.2f,
+                        taxiExchargeRate = arrayListOf(
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 11,
+                                fComplexRate = 0.1f,
+                                fTimeRate = 0.1f
+                            )
+                        ),
                         fRangeSurcharge = 0.3f,
                         nCalcType = 0
                     ),
                     TaxiCostInfo(
-                        nTaxiType = 0,
+                        nTaxiType = 1,
                         nBasicRate = 5800,
                         nBasicDist = 1600,
                         nRatePerDist = 120,
@@ -55,58 +58,15 @@ class MainActivity : AppCompatActivity(),
                         nMaxSpeed = 15,
                         nCalcDistance = 131,
                         nTimeRate = 30,
-                        fComplexSurcharge = 0.4f,
-                        fNightSurcharge = 0.2f,
+                        taxiExchargeRate = arrayListOf(
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 11,
+                                fComplexRate = 0.3f,
+                                fTimeRate = 0.3f
+                            )
+                        ),
                         fRangeSurcharge = 0.3f,
                         nCalcType = 0
-                    ),
-                    TaxiCostInfo(
-                        nTaxiType = 0,
-                        nBasicRate = 6700,
-                        nBasicDist = 1600,
-                        nRatePerDist = 100,
-                        nRatePerTime = 100,
-                        nMaxSpeed = 15,
-                        nCalcDistance = 131,
-                        nTimeRate = 30,
-                        fComplexSurcharge = 0.4f,
-                        fNightSurcharge = 0.2f,
-                        fRangeSurcharge = 0.3f,
-                        nCalcType = 0
-                    )
-                )
-            )
-
-            MzwTaxiFare.getInstance().SetTaxiExchargeRate(
-                arrayOf(TaxiExcharge.TaxiExchargeRate(
-                        nTime = 0,
-                        fComplexRate = 0.2f,
-                        fTimeRate = 0.2f
-                    ),
-                    TaxiExcharge.TaxiExchargeRate(
-                        nTime = 1,
-                        fComplexRate = 0.2f,
-                        fTimeRate = 0.2f
-                    ),
-                    TaxiExcharge.TaxiExchargeRate(
-                        nTime = 2,
-                        fComplexRate = 0.3f,
-                        fTimeRate = 0.3f
-                    ),
-                    TaxiExcharge.TaxiExchargeRate(
-                        nTime = 3,
-                        fComplexRate = 0.3f,
-                        fTimeRate = 0.3f
-                    ),
-                    TaxiExcharge.TaxiExchargeRate(
-                        nTime = 22,
-                        fComplexRate = 0.1f,
-                        fTimeRate = 0.1f
-                    ),
-                    TaxiExcharge.TaxiExchargeRate(
-                        nTime = 23,
-                        fComplexRate = 0.1f,
-                        fTimeRate = 0.1f
                     )
                 )
             )
@@ -118,9 +78,9 @@ class MainActivity : AppCompatActivity(),
         button_search_routes.setOnClickListener {
             searchRouteByOptions()
         }
-        button_waypoint_routes.setOnClickListener {
-            searchWaypointByOption()
-        }
+//        button_waypoint_routes.setOnClickListener {
+//            searchWaypointByOption()
+//        }
 
         change_setting.setOnClickListener {
             var isSetTaxiCost = MzwTaxiFare.getInstance().SetTaxiCostInfo(
@@ -134,8 +94,13 @@ class MainActivity : AppCompatActivity(),
                         nMaxSpeed = 15,
                         nCalcDistance = 131,
                         nTimeRate = 30,
-                        fComplexSurcharge = 0.4f,
-                        fNightSurcharge = 0.2f,
+                        taxiExchargeRate = arrayListOf(
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 13,
+                                fComplexRate = 0.1f,
+                                fTimeRate = 0.1f
+                            )
+                        ),
                         fRangeSurcharge = 0.3f,
                         nCalcType = 0
                     )
@@ -195,11 +160,11 @@ class MainActivity : AppCompatActivity(),
             polyLine.lineWidth = 2F
 
             var item = response[searchOption]
-
-            Log.d("Sample_App_User", "경로 옵션 : $searchOption-----------------------------------")
-            Log.d("Sample_App_User", "도착 예상 시간 ${item?.totalTime}, 도착 예상 거리 ${item?.totalDistance}")
+            Log.d("Sample_App_User"," --------------------------------------------------------")
+            Log.d("Sample_App_User", "search data searchOption: $searchOption")
+            Log.d("Sample_App_User", "search totalTime: ${item?.totalTime} totalDistance: ${item?.totalDistance}")
             item?.expectedFares?.forEach {
-                Log.d("Sample_App_User", "택시 요금 : ${it.nTaxiType}, ${it.nExpectedFare}")
+                Log.d("Sample_App_User", "search data Taxitype: ${it.nTaxiType} fare: ${it.nExpectedFare}")
             }
 
             item?.route?.VertexArray?.forEach { data ->
@@ -238,10 +203,14 @@ class MainActivity : AppCompatActivity(),
             context = this,
             request = MzwTaxiFareModel.SearchRequest(
                 options = listOf(MzwTaxiFareModel.SearchOption.RecommandWithTraffic, MzwTaxiFareModel.SearchOption.Shortest, MzwTaxiFareModel.SearchOption.MinTimeWithTraffic),
-                startX = 126.968832,
-                startY = 37.5547845,
-                endX = 127.1478982,
-                endY = 36.8097455,
+//                startX = 126.9718732, //시작 좌표(서울역)
+//                startY = 37.556074,
+//                endX = 126.5660168,   //도착 좌표(영종도 씨사이드파크)
+//                endY = 37.4819257,
+                startX = 127.1466733, //시작 좌표(서울역)
+                startY = 36.810144,
+                endX = 126.5660168,   //도착 좌표(영종도 씨사이드파크)
+                endY = 37.4819257,
 //                waypoint = arrayListOf(),
                 carType = MzwTaxiFareModel.CarType.small,
                 oilType = MzwTaxiFareModel.OilType.lpg,
@@ -252,39 +221,28 @@ class MainActivity : AppCompatActivity(),
         )
     }
 
-    private fun searchWaypointByOption(){
-        MzwTaxiFare.getInstance().searchRouteByOptions(
-            context = this,
-            request = MzwTaxiFareModel.SearchRequest(
-                options = listOf(
-                    MzwTaxiFareModel.SearchOption.RecommandWithTraffic,
-                    MzwTaxiFareModel.SearchOption.Shortest,
-                    MzwTaxiFareModel.SearchOption.MinTimeWithTraffic
-                ),
-                startX = 126.968832,
-                startY = 37.5547845,
-                endX = 127.1478982,
-                endY = 36.8097455,
-//                waypoint = arrayListOf(
-//                    Waypoint(
-//                        dWaypointX = 126.889508333,
-//                        dWaypointY = 37.4659944444,
-//                        szWaypointName = "경유지1"
-//                    ),
-//                    Waypoint(
-//                        dWaypointX = 126.8818359375,
-//                        dWaypointY = 37.479183197021484,
-//                        szWaypointName = "경유지2"
-//                    )
+//    private fun searchWaypointByOption(){
+//        MzwTaxiFare.getInstance().searchRouteByOptions(
+//            context = this,
+//            request = MzwTaxiFareModel.SearchRequest(
+//                options = listOf(
+//                    MzwTaxiFareModel.SearchOption.RecommandWithTraffic,
+//                    MzwTaxiFareModel.SearchOption.Shortest,
+//                    MzwTaxiFareModel.SearchOption.MinTimeWithTraffic
 //                ),
-                carType = MzwTaxiFareModel.CarType.small,
-                oilType = MzwTaxiFareModel.OilType.lpg,
-                hipass = MzwTaxiFareModel.Hipass.use,
-                areaCode = MzwTaxiFareModel.AreaCode.cheonan
-            ),
-            onSearchRouteListener = this
-        )
-    }
+//                startX = 126.968832,
+//                startY = 37.5547845,
+//                endX = 127.1478982,
+//                endY = 36.8097455,
+////                waypoint = arrayListOf(),
+//                carType = MzwTaxiFareModel.CarType.small,
+//                oilType = MzwTaxiFareModel.OilType.lpg,
+//                hipass = MzwTaxiFareModel.Hipass.use,
+//                areaCode = MzwTaxiFareModel.AreaCode.cheonan
+//            ),
+//            onSearchRouteListener = this
+//        )
+//    }
 
     /**
      * @author 텔레컨스 정지성. (jsjung@telecons.co.kr)
