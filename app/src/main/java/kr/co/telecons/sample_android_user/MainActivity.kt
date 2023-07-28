@@ -72,6 +72,8 @@ class MainActivity : AppCompatActivity(),
             )
 
             Log.d("Sample_App_User", "예상요금 정보 설정 결과 : $isSetTaxiCost")
+
+            MzwTaxiFare.getInstance().setLogLevel(2)
         }
 
         // TODO: 경로 옵션 별 경로 탐색
