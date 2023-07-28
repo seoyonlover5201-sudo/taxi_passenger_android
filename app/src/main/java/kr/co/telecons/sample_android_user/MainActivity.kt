@@ -213,7 +213,7 @@ class MainActivity : AppCompatActivity(),
                 startY = 36.810144,
                 endX = 126.5660168,   //도착 좌표(영종도 씨사이드파크)
                 endY = 37.4819257,
-//                waypoint = arrayListOf(),
+                waypoint = arrayListOf(),
                 carType = MzwTaxiFareModel.CarType.small,
                 oilType = MzwTaxiFareModel.OilType.lpg,
                 hipass = MzwTaxiFareModel.Hipass.use,
