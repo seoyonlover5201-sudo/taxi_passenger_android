@@ -1,23 +1,43 @@
 package kr.co.telecons.sample_android_user
 
+import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.drawable.BitmapDrawable
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
+import android.widget.Button
+import android.widget.LinearLayout
+import androidx.appcompat.content.res.AppCompatResources
+import com.playmap.sdk.PlayMapPoint
+import com.playmap.sdk.PlayMapView
+import com.playmap.sdk.shape.PlayMapMarker
+import com.playmap.sdk.shape.PlayMapPolyLine
 import com.skt.Tmap.TMapPoint
 import com.skt.Tmap.TMapPolyLine
 import com.skt.Tmap.TMapView
-import kotlinx.android.synthetic.main.activity_main.*
 import kr.co.telecons.exception.SearchError
+import kr.co.telecons.mapsdk.MapSDK
+import kr.co.telecons.mapsdk.PlayMapMarker2
+import kr.co.telecons.mapsdk.model.LatLon
 import kr.co.telecons.mzwtaxifarelib.*
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
 import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
 
 
-class MainActivity : AppCompatActivity(),
-    OnSearchRouteListener{
-    private var tmapView : TMapView? = null
+class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnableScrollWithZoomLevelCallback, MapSDK.OnDisableScrollWithZoomLevelCallback{
+//    private var tmapView : TMapView? = null
+    private var playMapView: PlayMapView? = null
+    var markerItem: PlayMapMarker? = null
+    var markerItem2: PlayMapMarker2? = null
 
+
+    var linkStartMarkerItem: PlayMapMarker? = null
+    var linkEndMarkerItem: PlayMapMarker? = null
+
+    var linkPolyLine: PlayMapPolyLine? = null
+    var userPolyLine: PlayMapPolyLine? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -77,6 +97,7 @@ class MainActivity : AppCompatActivity(),
         }
 
         // TODO: 경로 옵션 별 경로 탐색
+        val button_search_routes = findViewById<Button>(R.id.button_search_routes)
         button_search_routes.setOnClickListener {
             searchRouteByOptions()
         }
@@ -84,6 +105,7 @@ class MainActivity : AppCompatActivity(),
 //            searchWaypointByOption()
 //        }
 
+        val change_setting = findViewById<Button>(R.id.change_setting)
         change_setting.setOnClickListener {
             var isSetTaxiCost = MzwTaxiFare.getInstance().SetTaxiCostInfo(
                 arrayListOf(
@@ -111,10 +133,62 @@ class MainActivity : AppCompatActivity(),
             Log.d("Sample_App_User", "예상요금 정보 설정 변 결과 : $isSetTaxiCost")
         }
 
-        tmapView = TMapView(this)
-        tmapView?.setSKTMapApiKey(resources.getString(R.string.tmap_api_key))
-        layouy_map.addView(tmapView)
 
+        var add_marker = findViewById<Button>(R.id.add_marker)
+        add_marker.setOnClickListener {
+            markerItem = PlayMapMarker()
+            val point = playMapView!!.mapCenterPoint
+            markerItem?.apply {
+
+                this.mapPoint = point
+                this.canShowCallout = false
+//            val strId = String.format(getString(R.string.marker_id), mCircleID++)
+                MapSDK.getInstance().addMarkerItem("testMarker", this)
+            }
+        }
+
+        var add_marker2 = findViewById<Button>(R.id.add_marker2)
+        add_marker2.setOnClickListener {
+            markerItem2 = PlayMapMarker2("커스텀 마커", "id_2")
+            val point = playMapView!!.mapCenterPoint
+            markerItem2?.apply {
+                this.mapPoint = point
+
+                //Maker Title
+                this.setTitleSize(20)
+                this.setTitleColor("#ffffff")
+                this.calloutTitle = "Marker Title"
+
+                //Maker Sub Title
+                this.setSubTitleColor("#ffffff")
+                this.calloutSubTitle = "Marker Sub Title"
+
+                MapSDK.getInstance().addMarkerItem2("testMarker2", this)
+            }
+
+        }
+
+//        tmapView = TMapView(this)
+//        tmapView?.setSKTMapApiKey(resources.getString(R.string.tmap_api_key))
+
+        playMapView = MapSDK.getInstance().playMapView(this)
+        playMapView?.apply {
+            MapSDK.getInstance().onCreate(this, savedInstanceState) {
+                Log.d("jsjung", "onCreate Result: $it")
+                runOnUiThread {
+                    registListener()
+                    this.initMap()
+                }
+            }
+        }
+        val layouy_map = findViewById<LinearLayout>(R.id.layouy_map)
+        layouy_map.addView(playMapView)
+
+    }
+
+    fun registListener() {
+        MapSDK.getInstance().setOnEnableScrollWithZoomLevelListener(this)
+        MapSDK.getInstance().setOnDisableScrollWithZoomLevelListener(this)
     }
 
     // 오류 발생 시 Error정보가 전달 됩니다.
@@ -156,29 +230,54 @@ class MainActivity : AppCompatActivity(),
 
         response.keys.forEach { searchOption ->
 
-            var polyLine = TMapPolyLine()
+//            var polyLine = TMapPolyLine()
+//            polyLine.lineColor = Color.LTGRAY
+//            polyLine.outLineColor = Color.LTGRAY
+//            polyLine.lineWidth = 2F
+//
+//            var item = response[searchOption]
+//            Log.d("Sample_App_User"," --------------------------------------------------------")
+//            Log.d("Sample_App_User", "search data searchOption: $searchOption")
+//            Log.d("Sample_App_User", "search totalTime: ${item?.totalTime} totalDistance: ${item?.totalDistance}")
+//            item?.expectedFares?.forEach {
+//                Log.d("Sample_App_User", "search data Taxitype: ${it.nTaxiType} fare: ${it.nExpectedFare}")
+//            }
+//
+//            item?.route?.VertexArray?.forEach { data ->
+//                polyLine.addLinePoint(TMapPoint(data.dY, data.dX))
+//            }
+            var polyLine = PlayMapPolyLine()
             polyLine.lineColor = Color.LTGRAY
             polyLine.outLineColor = Color.LTGRAY
-            polyLine.lineWidth = 2F
+            polyLine.lineWidth = 2f
 
             var item = response[searchOption]
             Log.d("Sample_App_User"," --------------------------------------------------------")
             Log.d("Sample_App_User", "search data searchOption: $searchOption")
             Log.d("Sample_App_User", "search totalTime: ${item?.totalTime} totalDistance: ${item?.totalDistance}")
+
             item?.expectedFares?.forEach {
                 Log.d("Sample_App_User", "search data Taxitype: ${it.nTaxiType} fare: ${it.nExpectedFare}")
             }
 
             item?.route?.VertexArray?.forEach { data ->
-                polyLine.addLinePoint(TMapPoint(data.dY, data.dX))
+                polyLine.addLinePoint(PlayMapPoint(data.dY, data.dX))
+            }
+
+            playMapView?.run {
+                this.addPolyLine("route_${searchOption}", polyLine)
+            }?: run {
+                Log.d("Sample_App_User", "Tmap View가 없음.")
             }
 
             // 경로 선 Draw.
-            tmapView?.run {
-                this.addTMapPolyLine("route_${searchOption}", polyLine)
-            } ?: run {
-                Log.d("Sample_App_User", "Tmap View가 없음.")
-            }
+//            tmapView?.run {
+//                this.addTMapPolyLine("route_${searchOption}", polyLine)
+//            } ?: run {
+//                Log.d("Sample_App_User", "Tmap View가 없음.")
+//            }
+
+
 
             // 소통정보를 그리고자 하는 경로 옵션의 Route 정보를 따로 저장해 두기 위함.
             if(searchOption == MzwTaxiFareModel.SearchOption.RecommandWithTraffic) {
@@ -252,7 +351,7 @@ class MainActivity : AppCompatActivity(),
      */
     private fun drawTrafficInfoLine(value: MzwTaxiFareModel.SearchResponse) {
         value.route.TrafficInfoArray.forEachIndexed { index, trafficInfo ->
-            val polyLine = TMapPolyLine()
+            val polyLine = PlayMapPolyLine()
             polyLine.lineWidth = 2F
             when(trafficInfo.nCongestion) {
                 MzwTaxiFareModel.TrafficCongestion.empty -> {       // 정보 없음.
@@ -271,22 +370,177 @@ class MainActivity : AppCompatActivity(),
                     polyLine.lineColor = Color.RED
                     polyLine.outLineColor = Color.RED
                 }
+
+                else -> {
+
+                }
             }
 
             // TrafficInfoData의 nStartVertexIndex, nEndVertexIndex를 사용하여 VertexArray의 좌표를 획득 및 소통정보를 Draw 해주세요.
             for (i in trafficInfo.nStartVertexIndex..trafficInfo.nEndVertexIndex) {
                 polyLine.addLinePoint(
-                    TMapPoint(
+                    PlayMapPoint(
                         value.route.VertexArray[i].dY,
                         value.route.VertexArray[i].dX
                     )
                 )
             }
 
-            tmapView?.run {
-                this.addTMapPolyLine("traffic_$index", polyLine)
+            playMapView?.run {
+                this.addPolyLine("traffic_$index", polyLine)
             } ?: run {
                 Log.d("Sample_App_User", "Tmap View가 없음.")
+            }
+        }
+
+//        value.route.TrafficInfoArray.forEachIndexed { index, trafficInfo ->
+//            val polyLine = TMapPolyLine()
+//            polyLine.lineWidth = 2F
+//            when(trafficInfo.nCongestion) {
+//                MzwTaxiFareModel.TrafficCongestion.empty -> {       // 정보 없음.
+//                    polyLine.lineColor = Color.LTGRAY
+//                    polyLine.outLineColor = Color.LTGRAY
+//                }
+//                MzwTaxiFareModel.TrafficCongestion.smooth -> {      // 원활
+//                    polyLine.lineColor = Color.GREEN
+//                    polyLine.outLineColor = Color.GREEN
+//                }
+//                MzwTaxiFareModel.TrafficCongestion.slowly -> {      // 서행
+//                    polyLine.lineColor = Color.YELLOW
+//                    polyLine.outLineColor = Color.YELLOW
+//                }
+//                MzwTaxiFareModel.TrafficCongestion.congested -> {   // 혼잡
+//                    polyLine.lineColor = Color.RED
+//                    polyLine.outLineColor = Color.RED
+//                }
+//
+//                else -> {
+//
+//                }
+//            }
+//
+//            // TrafficInfoData의 nStartVertexIndex, nEndVertexIndex를 사용하여 VertexArray의 좌표를 획득 및 소통정보를 Draw 해주세요.
+//            for (i in trafficInfo.nStartVertexIndex..trafficInfo.nEndVertexIndex) {
+//                polyLine.addLinePoint(
+//                    TMapPoint(
+//                        value.route.VertexArray[i].dY,
+//                        value.route.VertexArray[i].dX
+//                    )
+//                )
+//            }
+//
+//            tmapView?.run {
+//                this.addTMapPolyLine("traffic_$index", polyLine)
+//            } ?: run {
+//                Log.d("Sample_App_User", "Tmap View가 없음.")
+//            }
+//        }
+    }
+
+    override fun onEnableScrollWithZoomLevelEvent(zoom: Float, centerPoint: PlayMapPoint) {
+
+
+    }
+
+    override fun onDisableScrollWithZoomLevelEvent(zoom: Float, centerPoint: PlayMapPoint) {
+
+
+        MapSDK.getInstance().findNearestRoads(arrayListOf(LatLon(centerPoint.latitude, centerPoint.longitude)), "vehicle", "shape") {
+            it?.result?.apply {
+                var carPoint: PlayMapPoint? = null
+                this.forEach {
+                    // 택시 도착 위치
+                    it.geometry.coordinates?.apply {
+                        if(this.size >= 2) {
+                            var directionInfo = MzwTaxiFare.getInstance().GetUserDirection(
+                                dPrevX = this.first()[0],
+                                dPrevY = this.first()[1],
+                                dNextX = this.last()[0],
+                                dNextY = this.last()[1],
+                                dUserX = centerPoint.longitude,
+                                dUserY = centerPoint.latitude
+                            )
+
+                            playMapView?.removeMarkerItem("linkStartMarkerItem")
+                            playMapView?.removeMarkerItem("linkEndMarkerItem")
+
+                            linkStartMarkerItem = null
+                            linkEndMarkerItem = null
+
+                            linkStartMarkerItem = PlayMapMarker()
+                            linkEndMarkerItem = PlayMapMarker()
+
+                            var startBitmap = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.start_point) as BitmapDrawable).bitmap
+                            var endBitmap = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.end_point) as BitmapDrawable).bitmap
+
+                            linkStartMarkerItem!!.icon = startBitmap
+                            linkEndMarkerItem!!.icon = endBitmap
+
+                            linkStartMarkerItem!!.mapPoint = PlayMapPoint(this.first()[1], this.first()[0])
+                            linkEndMarkerItem!!.mapPoint = PlayMapPoint(this.last()[1], this.last()[0])
+
+                            MapSDK.getInstance().addMarkerItem("linkStartMarkerItem", linkStartMarkerItem!!)
+                            MapSDK.getInstance().addMarkerItem("linkEndMarkerItem", linkEndMarkerItem!!)
+
+                            directionInfo?.apply {
+                                carPoint = PlayMapPoint(it.location.lat, it.location.lng)
+                                drawMarker(carPoint!!, this.dTaxiAngle.toFloat())
+                            }
+                        } else {
+                        }
+                    }
+                    // 링크 선
+                    MapSDK.getInstance().removeAllPlayMapPolyLine()
+                    linkPolyLine = null
+                    linkPolyLine = PlayMapPolyLine()
+                    linkPolyLine!!.lineColor = Color.RED
+                    linkPolyLine!!.lineWidth = 2f
+                    it.geometry.coordinates?.forEach {
+                        linkPolyLine!!.addLinePoint(PlayMapPoint(it[1], it[0]))
+                    }
+                    playMapView!!.addPolyLine("linkPolyLine", linkPolyLine)
+
+                    // 사용자, 차량 사이의 선
+                    userPolyLine = null
+                    userPolyLine = PlayMapPolyLine()
+                    userPolyLine!!.lineColor = Color.BLACK
+                    userPolyLine!!.lineWidth = 2f
+                    userPolyLine!!.outLineColor = Color.TRANSPARENT
+                    userPolyLine!!.pathEffect = arrayOf(2f, 4f)
+                    userPolyLine!!.addLinePoint(PlayMapPoint(centerPoint.latitude, centerPoint.longitude))
+                    userPolyLine!!.addLinePoint(carPoint!!)
+
+                    playMapView!!.addPolyLine("userPolyLine", userPolyLine)
+
+                }
+            }
+        }
+
+    }
+
+    fun drawMarker(point: PlayMapPoint, angle: Float) {
+        markerItem?.apply {
+            this.mapPoint = point
+            var bitmap = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.car) as BitmapDrawable).bitmap
+
+            var matrix = Matrix()
+            matrix.postRotate(angle)
+            var a = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+            this.icon = a
+
+        } ?: apply {
+            markerItem = PlayMapMarker()
+            var bitmap = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.car) as BitmapDrawable).bitmap
+
+            var matrix = Matrix()
+            matrix.postRotate(angle)
+            var a = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+            markerItem?.apply {
+                this.mapPoint = point
+                this.canShowCallout = false
+                this.icon = a
+                MapSDK.getInstance().addMarkerItem("testMarker", this)
+
             }
         }
     }

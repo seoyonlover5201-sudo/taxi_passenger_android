@@ -1,18 +1,17 @@
 plugins {
     id 'com.android.application'
     id 'kotlin-android'
-    id 'kotlin-android-extensions'
     id 'kotlin-kapt'
 }
 
 android {
-    compileSdkVersion 30
-    buildToolsVersion "30.0.2"
+    namespace "kr.co.telecons.sample_android_user"
+    compileSdk 33
 
     defaultConfig {
         applicationId "kr.co.telecons.sample_android_user"
-        minSdkVersion 19
-        targetSdkVersion 30
+        minSdk 19
+        targetSdk 33
         versionCode 1
         versionName "1.0"
 
@@ -51,7 +50,7 @@ repositories {
 dependencies {
     //TODO SDK 연동시 의존성이 있어 추가해야 되는 항목
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation 'kr.co.telecons.mzwtaxifare:MzwTaxiFareLib-release_1.5:1.5@aar'
+    implementation 'kr.co.telecons.mzwtaxifare:MzwTaxiFareLib-release_2.0:2.0@aar'
     implementation 'com.google.code.gson:gson:2.8.6'
     implementation 'com.android.support:multidex:1.0.3'
     // JSON Simple
@@ -74,5 +73,14 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.3.0'
 
 
+
+    implementation ("com.playmap.sdk:playmap-release-1.0.7@aar")
+    implementation ("com.facebook.soloader:soloader:0.10.5")
+    implementation ("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation ("com.squareup.retrofit2:adapter-rxjava2:2.9.0")
+    implementation ("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation ("com.squareup.okhttp3:okhttp:4.9.3")
+    implementation ("com.squareup.okhttp3:logging-interceptor:4.9.3")
+    implementation ("com.squareup.okio:okio:3.6.0")
 
 }
