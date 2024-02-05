@@ -14,9 +14,6 @@ import com.playmap.sdk.PlayMapPoint
 import com.playmap.sdk.PlayMapView
 import com.playmap.sdk.shape.PlayMapMarker
 import com.playmap.sdk.shape.PlayMapPolyLine
-import com.skt.Tmap.TMapPoint
-import com.skt.Tmap.TMapPolyLine
-import com.skt.Tmap.TMapView
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mapsdk.MapSDK
 import kr.co.telecons.mapsdk.PlayMapMarker2
@@ -99,6 +96,9 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
         // TODO: 경로 옵션 별 경로 탐색
         val button_search_routes = findViewById<Button>(R.id.button_search_routes)
         button_search_routes.setOnClickListener {
+
+            //MapSDK.getInstance().setCenterPoint(129.038784, 35.113863, true)
+
             searchRouteByOptions()
         }
 //        button_waypoint_routes.setOnClickListener {
@@ -173,12 +173,17 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
 
         playMapView = MapSDK.getInstance().playMapView(this)
         playMapView?.apply {
-            MapSDK.getInstance().onCreate(this, savedInstanceState) {
-                Log.d("jsjung", "onCreate Result: $it")
-                runOnUiThread {
-                    registListener()
-                    this.initMap()
+            MapSDK.getInstance().onCreate(this, savedInstanceState) { resultBoolean ->
+                Log.d("jsjung", "onCreate Result: $resultBoolean")
+                if(resultBoolean){
+                    runOnUiThread {
+                        registListener()
+                        this.initMap()
+                    }
+                } else {
+                    // 지도 로딩 실패
                 }
+
             }
         }
         val layouy_map = findViewById<LinearLayout>(R.id.layouy_map)
@@ -190,6 +195,8 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
         MapSDK.getInstance().setOnEnableScrollWithZoomLevelListener(this)
         MapSDK.getInstance().setOnDisableScrollWithZoomLevelListener(this)
     }
+
+    //eunavi/installs/codesona
 
     // 오류 발생 시 Error정보가 전달 됩니다.
     // 오류 발생 시 search(response:) 메서드는 호출되지 않습니다.
@@ -280,7 +287,7 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
 
 
             // 소통정보를 그리고자 하는 경로 옵션의 Route 정보를 따로 저장해 두기 위함.
-            if(searchOption == MzwTaxiFareModel.SearchOption.RecommandWithTraffic) {
+            if(searchOption == MzwTaxiFareModel.SearchOption.OPTIMUM) {
                 trafficInfoValue = item
             }
         }
@@ -303,7 +310,7 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
         MzwTaxiFare.getInstance().searchRouteByOptions(
             context = this,
             request = MzwTaxiFareModel.SearchRequest(
-                options = listOf(MzwTaxiFareModel.SearchOption.RecommandWithTraffic, MzwTaxiFareModel.SearchOption.Shortest, MzwTaxiFareModel.SearchOption.MinTimeWithTraffic),
+                options = listOf(MzwTaxiFareModel.SearchOption.OPTIMUM, MzwTaxiFareModel.SearchOption.SHORTEST_DISTANCE, MzwTaxiFareModel.SearchOption.MINTIME),
 //                startX = 126.9718732, //시작 좌표(서울역)
 //                startY = 37.556074,
 //                endX = 126.5660168,   //도착 좌표(영종도 씨사이드파크)
@@ -385,12 +392,7 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
                     )
                 )
             }
-
-            playMapView?.run {
-                this.addPolyLine("traffic_$index", polyLine)
-            } ?: run {
-                Log.d("Sample_App_User", "Tmap View가 없음.")
-            }
+            MapSDK.getInstance().addPlayMapPolyLine("traffic_$index", polyLine)
         }
 
 //        value.route.TrafficInfoArray.forEachIndexed { index, trafficInfo ->
@@ -443,79 +445,12 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
     }
 
     override fun onDisableScrollWithZoomLevelEvent(zoom: Float, centerPoint: PlayMapPoint) {
-
-
-        MapSDK.getInstance().findNearestRoads(arrayListOf(LatLon(centerPoint.latitude, centerPoint.longitude)), "vehicle", "shape") {
-            it?.result?.apply {
-                var carPoint: PlayMapPoint? = null
-                this.forEach {
-                    // 택시 도착 위치
-                    it.geometry.coordinates?.apply {
-                        if(this.size >= 2) {
-                            var directionInfo = MzwTaxiFare.getInstance().GetUserDirection(
-                                dPrevX = this.first()[0],
-                                dPrevY = this.first()[1],
-                                dNextX = this.last()[0],
-                                dNextY = this.last()[1],
-                                dUserX = centerPoint.longitude,
-                                dUserY = centerPoint.latitude
-                            )
-
-                            playMapView?.removeMarkerItem("linkStartMarkerItem")
-                            playMapView?.removeMarkerItem("linkEndMarkerItem")
-
-                            linkStartMarkerItem = null
-                            linkEndMarkerItem = null
-
-                            linkStartMarkerItem = PlayMapMarker()
-                            linkEndMarkerItem = PlayMapMarker()
-
-                            var startBitmap = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.start_point) as BitmapDrawable).bitmap
-                            var endBitmap = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.end_point) as BitmapDrawable).bitmap
-
-                            linkStartMarkerItem!!.icon = startBitmap
-                            linkEndMarkerItem!!.icon = endBitmap
-
-                            linkStartMarkerItem!!.mapPoint = PlayMapPoint(this.first()[1], this.first()[0])
-                            linkEndMarkerItem!!.mapPoint = PlayMapPoint(this.last()[1], this.last()[0])
-
-                            MapSDK.getInstance().addMarkerItem("linkStartMarkerItem", linkStartMarkerItem!!)
-                            MapSDK.getInstance().addMarkerItem("linkEndMarkerItem", linkEndMarkerItem!!)
-
-                            directionInfo?.apply {
-                                carPoint = PlayMapPoint(it.location.lat, it.location.lng)
-                                drawMarker(carPoint!!, this.dTaxiAngle.toFloat())
-                            }
-                        } else {
-                        }
-                    }
-                    // 링크 선
-                    MapSDK.getInstance().removeAllPlayMapPolyLine()
-                    linkPolyLine = null
-                    linkPolyLine = PlayMapPolyLine()
-                    linkPolyLine!!.lineColor = Color.RED
-                    linkPolyLine!!.lineWidth = 2f
-                    it.geometry.coordinates?.forEach {
-                        linkPolyLine!!.addLinePoint(PlayMapPoint(it[1], it[0]))
-                    }
-                    playMapView!!.addPolyLine("linkPolyLine", linkPolyLine)
-
-                    // 사용자, 차량 사이의 선
-                    userPolyLine = null
-                    userPolyLine = PlayMapPolyLine()
-                    userPolyLine!!.lineColor = Color.BLACK
-                    userPolyLine!!.lineWidth = 2f
-                    userPolyLine!!.outLineColor = Color.TRANSPARENT
-                    userPolyLine!!.pathEffect = arrayOf(2f, 4f)
-                    userPolyLine!!.addLinePoint(PlayMapPoint(centerPoint.latitude, centerPoint.longitude))
-                    userPolyLine!!.addLinePoint(carPoint!!)
-
-                    playMapView!!.addPolyLine("userPolyLine", userPolyLine)
-
-                }
+        MapSDK.getInstance().findNearestRoads(LatLon(centerPoint.latitude, centerPoint.longitude)) {
+            it?.run {
+                var carPoint = PlayMapPoint(this.lat, this.lon)
+                drawMarker(carPoint!!, this.angle.toFloat())
             }
         }
-
     }
 
     fun drawMarker(point: PlayMapPoint, angle: Float) {
@@ -535,13 +470,13 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
             var matrix = Matrix()
             matrix.postRotate(angle)
             var a = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
-            markerItem?.apply {
-                this.mapPoint = point
-                this.canShowCallout = false
-                this.icon = a
-                MapSDK.getInstance().addMarkerItem("testMarker", this)
-
+            markerItem?.let {marker ->
+                marker.mapPoint = point
+                marker.canShowCallout = false
+                marker.icon = a
+                MapSDK.getInstance().addMarkerItem("testMarker", marker)
             }
+
         }
     }
 }
