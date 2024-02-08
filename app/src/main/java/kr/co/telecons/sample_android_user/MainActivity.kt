@@ -315,10 +315,10 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
 //                startY = 37.556074,
 //                endX = 126.5660168,   //도착 좌표(영종도 씨사이드파크)
 //                endY = 37.4819257,
-                startX = 127.1466733, //시작 좌표(서울역)
-                startY = 36.810144,
-                endX = 126.5660168,   //도착 좌표(영종도 씨사이드파크)
-                endY = 37.4819257,
+                startX = 126.881526, //시작 좌표(가산디지털단지역)
+                startY = 37.480518,
+                endX = 129.039235,   //도착 좌표(영종도 씨사이드파크)
+                endY = 35.114898,
                 waypoint = arrayListOf(),
                 carType = MzwTaxiFareModel.CarType.small,
                 oilType = MzwTaxiFareModel.OilType.lpg,
