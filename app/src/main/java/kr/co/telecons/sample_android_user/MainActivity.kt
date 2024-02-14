@@ -6,7 +6,10 @@ import android.graphics.Matrix
 import android.graphics.drawable.BitmapDrawable
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import androidx.appcompat.content.res.AppCompatResources
@@ -23,7 +26,11 @@ import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
 import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
 
 
-class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnableScrollWithZoomLevelCallback, MapSDK.OnDisableScrollWithZoomLevelCallback{
+class MainActivity : AppCompatActivity(),
+    OnSearchRouteListener,
+    MapSDK.OnEnableScrollWithZoomLevelCallback,
+    MapSDK.OnDisableScrollWithZoomLevelCallback,
+    MapSDK.OnPlayMapInitListener{
 //    private var tmapView : TMapView? = null
     private var playMapView: PlayMapView? = null
     var markerItem: PlayMapMarker? = null
@@ -97,7 +104,7 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
         val button_search_routes = findViewById<Button>(R.id.button_search_routes)
         button_search_routes.setOnClickListener {
 
-            //MapSDK.getInstance().setCenterPoint(129.038784, 35.113863, true)
+//            MapSDK.getInstance().setCenterPoint(129.038784, 35.113863, true)
 
             searchRouteByOptions()
         }
@@ -136,15 +143,26 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
 
         var add_marker = findViewById<Button>(R.id.add_marker)
         add_marker.setOnClickListener {
-            markerItem = PlayMapMarker()
-            val point = playMapView!!.mapCenterPoint
-            markerItem?.apply {
+            val bitmap = (AppCompatResources.getDrawable(this, R.drawable.ic_point_img) as BitmapDrawable).bitmap
 
-                this.mapPoint = point
-                this.canShowCallout = false
-//            val strId = String.format(getString(R.string.marker_id), mCircleID++)
-                MapSDK.getInstance().addMarkerItem("testMarker", this)
-            }
+            MapSDK.getInstance().setCenterPoint(128.5926972, 35.8662987, true)
+            MapSDK.getInstance().setIcon(bitmap)
+            MapSDK.getInstance().setIconVisibility(true)
+            MapSDK.getInstance().setTrackingMode(true)
+
+//            MapSDK.getInstance().setSightModeForTracking(true)
+//            mapView!!.setTrackingMode(true)
+//            iconVisibility = true
+//            tracking = true
+//            markerItem = PlayMapMarker()
+//            val point = playMapView!!.mapCenterPoint
+//            markerItem?.apply {
+//
+//                this.mapPoint = point
+//                this.canShowCallout = false
+////            val strId = String.format(getString(R.string.marker_id), mCircleID++)
+//                MapSDK.getInstance().addMarkerItem("testMarker", this)
+//            }
         }
 
         var add_marker2 = findViewById<Button>(R.id.add_marker2)
@@ -172,28 +190,23 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
 //        tmapView?.setSKTMapApiKey(resources.getString(R.string.tmap_api_key))
 
         playMapView = MapSDK.getInstance().playMapView(this)
+        registListener()
         playMapView?.apply {
-            MapSDK.getInstance().onCreate(this, savedInstanceState) { resultBoolean ->
-                Log.d("jsjung", "onCreate Result: $resultBoolean")
-                if(resultBoolean){
-                    runOnUiThread {
-                        registListener()
-                        this.initMap()
-                    }
-                } else {
-                    // 지도 로딩 실패
-                }
-
-            }
+//            this.initMap()
+            this.initMap(35.8662987, 128.5926972, 18)
         }
-        val layouy_map = findViewById<LinearLayout>(R.id.layouy_map)
-        layouy_map.addView(playMapView)
 
+        val layouy_map = findViewById<LinearLayout>(R.id.layouy_map)
+
+
+
+        layouy_map.addView(playMapView)
     }
 
     fun registListener() {
         MapSDK.getInstance().setOnEnableScrollWithZoomLevelListener(this)
         MapSDK.getInstance().setOnDisableScrollWithZoomLevelListener(this)
+        MapSDK.getInstance().setOnMapInitalizeListener(this)
     }
 
     //eunavi/installs/codesona
@@ -277,6 +290,10 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
                 Log.d("Sample_App_User", "Tmap View가 없음.")
             }
 
+            runOnUiThread {
+                playMapView!!.setMapBounds(polyLine.linePoint, 1000, 200)
+            }
+
             // 경로 선 Draw.
 //            tmapView?.run {
 //                this.addTMapPolyLine("route_${searchOption}", polyLine)
@@ -319,7 +336,6 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
                 startY = 37.480518,
                 endX = 129.039235,   //도착 좌표(영종도 씨사이드파크)
                 endY = 35.114898,
-                waypoint = arrayListOf(),
                 carType = MzwTaxiFareModel.CarType.small,
                 oilType = MzwTaxiFareModel.OilType.lpg,
                 hipass = MzwTaxiFareModel.Hipass.use,
@@ -366,8 +382,20 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
                     polyLine.outLineColor = Color.LTGRAY
                 }
                 MzwTaxiFareModel.TrafficCongestion.smooth -> {      // 원활
-                    polyLine.lineColor = Color.GREEN
-                    polyLine.outLineColor = Color.GREEN
+
+
+//                    polyLine.lineColor = Color.GREEN
+//                    polyLine.outLineColor = Color.GREEN
+
+                    // polyline color를 지정할 경우
+                    polyLine.lineColor = Color.parseColor("#5181ff");
+                    polyLine.lineAlpha = 1f;
+
+                    // outline color를 지정할 경우
+                    polyLine.outLineColor = Color.parseColor("#5181ff");
+                    polyLine.outLineAlpha = 1f
+
+
                 }
                 MzwTaxiFareModel.TrafficCongestion.slowly -> {      // 서행
                     polyLine.lineColor = Color.YELLOW
@@ -445,6 +473,7 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
     }
 
     override fun onDisableScrollWithZoomLevelEvent(zoom: Float, centerPoint: PlayMapPoint) {
+
         MapSDK.getInstance().findNearestRoads(LatLon(centerPoint.latitude, centerPoint.longitude)) {
             it?.run {
                 var carPoint = PlayMapPoint(this.lat, this.lon)
@@ -463,6 +492,19 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
             var a = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
             this.icon = a
 
+            MapSDK.getInstance().removeAllPlayMapPolyLine()
+            userPolyLine = null
+            userPolyLine = PlayMapPolyLine()
+            userPolyLine!!.lineColor = Color.BLACK
+            userPolyLine!!.lineWidth = 2f
+            userPolyLine!!.outLineColor = Color.TRANSPARENT
+            userPolyLine!!.pathEffect = arrayOf(2f, 4f)
+            userPolyLine!!.addLinePoint(PlayMapPoint(playMapView?.mapCenterPoint!!.latitude, playMapView?.mapCenterPoint!!.longitude))
+            userPolyLine!!.addLinePoint(markerItem!!.mapPoint)
+
+            playMapView!!.addPolyLine("userPolyLine", userPolyLine)
+
+
         } ?: apply {
             markerItem = PlayMapMarker()
             var bitmap = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.car) as BitmapDrawable).bitmap
@@ -477,6 +519,31 @@ class MainActivity : AppCompatActivity(), OnSearchRouteListener, MapSDK.OnEnable
                 MapSDK.getInstance().addMarkerItem("testMarker", marker)
             }
 
+            MapSDK.getInstance().removeAllPlayMapPolyLine()
+            userPolyLine = null
+            userPolyLine = PlayMapPolyLine()
+            userPolyLine!!.lineColor = Color.BLACK
+            userPolyLine!!.lineWidth = 2f
+            userPolyLine!!.outLineColor = Color.TRANSPARENT
+            userPolyLine!!.pathEffect = arrayOf(2f, 4f)
+            userPolyLine!!.addLinePoint(PlayMapPoint(playMapView?.mapCenterPoint!!.latitude, playMapView?.mapCenterPoint!!.longitude))
+            userPolyLine!!.addLinePoint(markerItem!!.mapPoint)
+
+
+
+            MapSDK.getInstance().addMarkerItem("testMarker", markerItem!!)
+
+            playMapView!!.addPolyLine("userPolyLine", userPolyLine)
+
         }
+    }
+
+    override fun onMapInitEvent(zoom: Int, point: PlayMapPoint?) {
+        Log.d("Sample_App_User", "onMapInitEvent call")
+//        MapSDK.getInstance().setZoom(18)
+//        MapSDK.getInstance().setCenterPoint(128.5926972, 35.8662987, true)
+
+
+
     }
 }
