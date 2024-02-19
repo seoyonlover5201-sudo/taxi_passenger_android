@@ -1,6 +1,7 @@
 package kr.co.telecons.sample_android_user
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.drawable.BitmapDrawable
@@ -9,10 +10,14 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.MotionEvent
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.alpha
 import com.playmap.sdk.PlayMapPoint
 import com.playmap.sdk.PlayMapView
 import com.playmap.sdk.shape.PlayMapMarker
@@ -30,7 +35,8 @@ class MainActivity : AppCompatActivity(),
     OnSearchRouteListener,
     MapSDK.OnEnableScrollWithZoomLevelCallback,
     MapSDK.OnDisableScrollWithZoomLevelCallback,
-    MapSDK.OnPlayMapInitListener{
+    MapSDK.OnPlayMapInitListener,
+    MapSDK.OnZoomLevelChangeListener{
 //    private var tmapView : TMapView? = null
     private var playMapView: PlayMapView? = null
     var markerItem: PlayMapMarker? = null
@@ -42,6 +48,8 @@ class MainActivity : AppCompatActivity(),
 
     var linkPolyLine: PlayMapPolyLine? = null
     var userPolyLine: PlayMapPolyLine? = null
+
+    var testImage: ImageView? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -148,7 +156,8 @@ class MainActivity : AppCompatActivity(),
             MapSDK.getInstance().setCenterPoint(128.5926972, 35.8662987, true)
             MapSDK.getInstance().setIcon(bitmap)
             MapSDK.getInstance().setIconVisibility(true)
-            MapSDK.getInstance().setTrackingMode(true)
+            MapSDK.getInstance().setTrackingMode(false)
+
 
 //            MapSDK.getInstance().setSightModeForTracking(true)
 //            mapView!!.setTrackingMode(true)
@@ -197,9 +206,6 @@ class MainActivity : AppCompatActivity(),
         }
 
         val layouy_map = findViewById<LinearLayout>(R.id.layouy_map)
-
-
-
         layouy_map.addView(playMapView)
     }
 
@@ -207,6 +213,7 @@ class MainActivity : AppCompatActivity(),
         MapSDK.getInstance().setOnEnableScrollWithZoomLevelListener(this)
         MapSDK.getInstance().setOnDisableScrollWithZoomLevelListener(this)
         MapSDK.getInstance().setOnMapInitalizeListener(this)
+        MapSDK.getInstance().setZoomLevelChangeListener(this)
     }
 
     //eunavi/installs/codesona
@@ -267,9 +274,12 @@ class MainActivity : AppCompatActivity(),
 //                polyLine.addLinePoint(TMapPoint(data.dY, data.dX))
 //            }
             var polyLine = PlayMapPolyLine()
-            polyLine.lineColor = Color.LTGRAY
-            polyLine.outLineColor = Color.LTGRAY
-            polyLine.lineWidth = 2f
+            polyLine.lineColor = Color.parseColor("#5181ff");
+            polyLine.outLineColor = Color.parseColor("#5181ff");
+//            polyLine.lineColor = Color.LTGRAY
+//            polyLine.outLineColor = Color.LTGRAY
+            polyLine.lineAlpha = 1f
+            polyLine.lineWidth = 4f
 
             var item = response[searchOption]
             Log.d("Sample_App_User"," --------------------------------------------------------")
@@ -291,7 +301,7 @@ class MainActivity : AppCompatActivity(),
             }
 
             runOnUiThread {
-                playMapView!!.setMapBounds(polyLine.linePoint, 1000, 200)
+                playMapView!!.setMapBounds(polyLine.linePoint, 1000, 100)
             }
 
             // 경로 선 Draw.
@@ -309,11 +319,40 @@ class MainActivity : AppCompatActivity(),
             }
         }
 
+
+
+
+        // 시작, 도착 위치에 마커 그리기.
+        var startPointX = response[response.keys.first()]?.route?.VertexArray?.first()?.dX
+        var startPointY = response[response.keys.first()]?.route?.VertexArray?.first()?.dY
+
+        var startMarker = PlayMapMarker()
+        startMarker.mapPoint = PlayMapPoint(startPointY!!, startPointX!!)
+        var startIcon = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.ico_end_ny) as BitmapDrawable).bitmap
+        var ss = Bitmap.createScaledBitmap(startIcon, 100, 100, true)
+
+        startMarker.icon = ss
+        startMarker.position = "bottom"
+
+        MapSDK.getInstance().addMarkerItem("startPoint", startMarker)
+
+        var endPointX = response[response.keys.first()]?.route?.VertexArray?.last()?.dX
+        var endPointY = response[response.keys.first()]?.route?.VertexArray?.last()?.dY
+
+        var endMarker = PlayMapMarker()
+        endMarker.mapPoint = PlayMapPoint(endPointY!!, endPointX!!)
+        var endIcon = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.ico_end_ny) as BitmapDrawable).bitmap
+        var ee = Bitmap.createScaledBitmap(endIcon, 100, 100, true)
+        endMarker.icon = ee
+        endMarker.position = "bottom"
+
+        MapSDK.getInstance().addMarkerItem("endPoint", endMarker)
+
         /*
             경로 선을 모두 그린 후에 소통정보를 위에 덧대어 그림.
         */
-        if(trafficInfoValue != null)
-            drawTrafficInfoLine(trafficInfoValue!!)
+//        if(trafficInfoValue != null)
+//            drawTrafficInfoLine(trafficInfoValue!!)
     }
 
     override fun searchRouteCallback(nStatus: Int) {
@@ -327,15 +366,15 @@ class MainActivity : AppCompatActivity(),
         MzwTaxiFare.getInstance().searchRouteByOptions(
             context = this,
             request = MzwTaxiFareModel.SearchRequest(
-                options = listOf(MzwTaxiFareModel.SearchOption.OPTIMUM, MzwTaxiFareModel.SearchOption.SHORTEST_DISTANCE, MzwTaxiFareModel.SearchOption.MINTIME),
+                options = listOf(MzwTaxiFareModel.SearchOption.OPTIMUM/*, MzwTaxiFareModel.SearchOption.SHORTEST_DISTANCE, MzwTaxiFareModel.SearchOption.MINTIME*/),
 //                startX = 126.9718732, //시작 좌표(서울역)
 //                startY = 37.556074,
 //                endX = 126.5660168,   //도착 좌표(영종도 씨사이드파크)
 //                endY = 37.4819257,
                 startX = 126.881526, //시작 좌표(가산디지털단지역)
                 startY = 37.480518,
-                endX = 129.039235,   //도착 좌표(영종도 씨사이드파크)
-                endY = 35.114898,
+                endX = 126.9718732,   //도착 좌표(영종도 씨사이드파크)
+                endY = 37.556074,
                 carType = MzwTaxiFareModel.CarType.small,
                 oilType = MzwTaxiFareModel.OilType.lpg,
                 hipass = MzwTaxiFareModel.Hipass.use,
@@ -469,20 +508,31 @@ class MainActivity : AppCompatActivity(),
 
     override fun onEnableScrollWithZoomLevelEvent(zoom: Float, centerPoint: PlayMapPoint) {
 
-
     }
 
     override fun onDisableScrollWithZoomLevelEvent(zoom: Float, centerPoint: PlayMapPoint) {
+//        MapSDK.getInstance().findNearestRoads(LatLon(centerPoint.latitude, centerPoint.longitude)) {
+//            it?.run {
+//                var carPoint = PlayMapPoint(this.lat, this.lon)
+//                drawMarker(carPoint!!, this.angle.toFloat())
+//            }
+//        }
+    }
 
-        MapSDK.getInstance().findNearestRoads(LatLon(centerPoint.latitude, centerPoint.longitude)) {
-            it?.run {
-                var carPoint = PlayMapPoint(this.lat, this.lon)
-                drawMarker(carPoint!!, this.angle.toFloat())
-            }
-        }
+    override fun onZoomLevelChangeEvent(zoom: Int) {
     }
 
     fun drawMarker(point: PlayMapPoint, angle: Float) {
+//        playMapView?.apply {
+//            var pixelPoint = playMapView!!.getPointToPixel(point)
+//            testImage?.apply {
+//                runOnUiThread {
+//                    this.x = pixelPoint.x - (this.width / 2)
+//                    this.y = pixelPoint.y - (this.height / 2)
+//                }
+//            }
+//        }
+
         markerItem?.apply {
             this.mapPoint = point
             var bitmap = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.car) as BitmapDrawable).bitmap
@@ -540,9 +590,12 @@ class MainActivity : AppCompatActivity(),
 
     override fun onMapInitEvent(zoom: Int, point: PlayMapPoint?) {
         Log.d("Sample_App_User", "onMapInitEvent call")
+
+//        MapSDK.getInstance().setMapRotate(true)
+//        MapSDK.getInstance().setZoomEnabled(false)
+//        MapSDK.getInstance().setPanEnabled(false)
 //        MapSDK.getInstance().setZoom(18)
 //        MapSDK.getInstance().setCenterPoint(128.5926972, 35.8662987, true)
-
 
 
     }

@@ -5,6 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#090250"
     tools:context=".MainActivity">
 
     <FrameLayout
@@ -13,17 +14,28 @@
 
         <LinearLayout
             android:id="@+id/layouy_map"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="300dp"
+            android:layout_height="250dp"
+            android:layout_gravity="center"
             android:orientation="vertical">
         </LinearLayout>
+
+
         <ImageView
-            android:id="@+id/iv_lat_lon_point"
+            android:id="@+id/iv_test"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginBottom="18dp"
-            android:src="@drawable/baseline_location_on_24" />
+            android:visibility="gone"
+            android:src="@drawable/compass2"></ImageView>
+<!--        <ImageView-->
+<!--            android:id="@+id/iv_lat_lon_point"-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_gravity="center"-->
+<!--            android:layout_marginBottom="18dp"-->
+<!--            android:src="@drawable/baseline_location_on_24" />-->
+
+
     </FrameLayout>
     <Button
         android:id="@+id/button_search_routes"
