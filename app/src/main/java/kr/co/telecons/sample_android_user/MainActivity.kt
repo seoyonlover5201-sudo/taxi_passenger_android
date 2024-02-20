@@ -1,23 +1,16 @@
 package kr.co.telecons.sample_android_user
 
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.drawable.BitmapDrawable
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
-import android.view.MotionEvent
-import android.view.View
-import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.graphics.alpha
 import com.playmap.sdk.PlayMapPoint
 import com.playmap.sdk.PlayMapView
 import com.playmap.sdk.shape.PlayMapMarker
@@ -25,7 +18,6 @@ import com.playmap.sdk.shape.PlayMapPolyLine
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mapsdk.MapSDK
 import kr.co.telecons.mapsdk.PlayMapMarker2
-import kr.co.telecons.mapsdk.model.LatLon
 import kr.co.telecons.mzwtaxifarelib.*
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
 import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
@@ -41,6 +33,7 @@ class MainActivity : AppCompatActivity(),
     private var playMapView: PlayMapView? = null
     var markerItem: PlayMapMarker? = null
     var markerItem2: PlayMapMarker2? = null
+    var iconVisibility: Boolean = false
 
 
     var linkStartMarkerItem: PlayMapMarker? = null
@@ -149,50 +142,53 @@ class MainActivity : AppCompatActivity(),
         }
 
 
+        var change_marker_visibility = findViewById<Button>(R.id.change_marker_visibility)
+        change_marker_visibility.text = if(iconVisibility) { "위치 마커 숨기기" } else { "위치 마커 표출" }
+        change_marker_visibility.setOnClickListener {
+            iconVisibility = !iconVisibility
+            MapSDK.getInstance().setIconVisibility(iconVisibility)
+            change_marker_visibility.text = if(iconVisibility) { "위치 마커 숨기기" } else { "위치 마커 표출" }
+        }
+
+
         var add_marker = findViewById<Button>(R.id.add_marker)
         add_marker.setOnClickListener {
             val bitmap = (AppCompatResources.getDrawable(this, R.drawable.ic_point_img) as BitmapDrawable).bitmap
-
-            MapSDK.getInstance().setCenterPoint(128.5926972, 35.8662987, true)
             MapSDK.getInstance().setIcon(bitmap)
+            val playMapPoint = PlayMapPoint(35.8662987, 128.5926972)
+            MapSDK.getInstance().setIconLocationPoint(playMapPoint)
             MapSDK.getInstance().setIconVisibility(true)
-            MapSDK.getInstance().setTrackingMode(false)
+            iconVisibility = true
+            change_marker_visibility.text = if(iconVisibility) { "위치 마커 숨기기" } else { "위치 마커 표출" }
+        }
 
-
-//            MapSDK.getInstance().setSightModeForTracking(true)
-//            mapView!!.setTrackingMode(true)
-//            iconVisibility = true
-//            tracking = true
-//            markerItem = PlayMapMarker()
-//            val point = playMapView!!.mapCenterPoint
-//            markerItem?.apply {
-//
-//                this.mapPoint = point
-//                this.canShowCallout = false
-////            val strId = String.format(getString(R.string.marker_id), mCircleID++)
-//                MapSDK.getInstance().addMarkerItem("testMarker", this)
-//            }
+        add_marker.setOnLongClickListener {
+            MapSDK.getInstance().setIcon(null)
+            iconVisibility = false
+            change_marker_visibility.text = if(iconVisibility) { "위치 마커 숨기기" } else { "위치 마커 표출" }
+            true
         }
 
         var add_marker2 = findViewById<Button>(R.id.add_marker2)
         add_marker2.setOnClickListener {
-            markerItem2 = PlayMapMarker2("커스텀 마커", "id_2")
-            val point = playMapView!!.mapCenterPoint
-            markerItem2?.apply {
-                this.mapPoint = point
-
-                //Maker Title
-                this.setTitleSize(20)
-                this.setTitleColor("#ffffff")
-                this.calloutTitle = "Marker Title"
-
-                //Maker Sub Title
-                this.setSubTitleColor("#ffffff")
-                this.calloutSubTitle = "Marker Sub Title"
-
-                MapSDK.getInstance().addMarkerItem2("testMarker2", this)
+            if(markerItem2 == null) {
+                markerItem2 = RippleMarkerSample(this)
             }
 
+            val bitmap = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.ico_end_ny) as BitmapDrawable).bitmap
+            markerItem2?.setIcon(bitmap)
+            markerItem2?.setPlayMapPoint(playMapView!!.mapCenterPoint)
+
+            if(markerItem2 != null) {
+                MapSDK.getInstance().addMarkerItem2("testMarker2", markerItem2!!)
+            }
+        }
+
+        add_marker2.setOnLongClickListener {
+            if(markerItem2 != null) {
+                MapSDK.getInstance().removeMarkerItem2("testMarker2")
+            }
+            true
         }
 
 //        tmapView = TMapView(this)
@@ -331,7 +327,7 @@ class MainActivity : AppCompatActivity(),
         var startIcon = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.ico_end_ny) as BitmapDrawable).bitmap
         var ss = Bitmap.createScaledBitmap(startIcon, 100, 100, true)
 
-        startMarker.icon = ss
+        startMarker.icon = startIcon//ss
         startMarker.position = "bottom"
 
         MapSDK.getInstance().addMarkerItem("startPoint", startMarker)
