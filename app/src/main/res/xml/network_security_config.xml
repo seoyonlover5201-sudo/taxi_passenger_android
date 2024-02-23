@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">49.247.6.66</domain>
+        <domain includeSubdomains="true">222.234.222.159</domain>
     </domain-config>
 </network-security-config>
