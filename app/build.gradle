@@ -39,6 +39,9 @@ android {
     kotlinOptions {
         jvmTarget = '1.8'
     }
+    buildFeatures {
+        dataBinding = true
+    }
 }
 
 repositories {
@@ -50,7 +53,7 @@ repositories {
 dependencies {
     //TODO SDK 연동시 의존성이 있어 추가해야 되는 항목
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation 'kr.co.telecons.mzwtaxifare:MzwTaxiFareLib-release_2.0.13-rc:2.0.13-rc@aar'
+    implementation 'kr.co.telecons.mzwtaxifare:MzwTaxiFareLib-release_2.0.15:2.0.15@aar'
     implementation 'com.google.code.gson:gson:2.8.6'
     implementation 'com.android.support:multidex:1.0.3'
     // JSON Simple
@@ -83,4 +86,6 @@ dependencies {
     implementation ("com.squareup.okhttp3:logging-interceptor:4.9.3")
     implementation ("com.squareup.okio:okio:3.6.0")
 
+    implementation 'com.google.android.gms:play-services-location:19.0.1'
+    implementation "androidx.activity:activity-ktx:1.7.0"
 }

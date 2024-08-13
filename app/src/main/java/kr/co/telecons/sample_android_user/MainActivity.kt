@@ -1,15 +1,16 @@
 package kr.co.telecons.sample_android_user
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.drawable.BitmapDrawable
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.LinearLayout
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import com.playmap.sdk.PlayMapPoint
 import com.playmap.sdk.PlayMapView
@@ -18,7 +19,8 @@ import com.playmap.sdk.shape.PlayMapPolyLine
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mapsdk.MapSDK
 import kr.co.telecons.mapsdk.PlayMapMarker2
-import kr.co.telecons.mzwtaxifarelib.*
+import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
+import kr.co.telecons.mzwtaxifarelib.MzwTaxiFareModel
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
 import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
 
@@ -29,7 +31,7 @@ class MainActivity : AppCompatActivity(),
     MapSDK.OnDisableScrollWithZoomLevelCallback,
     MapSDK.OnPlayMapInitListener,
     MapSDK.OnZoomLevelChangeListener{
-//    private var tmapView : TMapView? = null
+    //    private var tmapView : TMapView? = null
     private var playMapView: PlayMapView? = null
     var markerItem: PlayMapMarker? = null
     var markerItem2: PlayMapMarker2? = null
@@ -99,6 +101,16 @@ class MainActivity : AppCompatActivity(),
             Log.d("Sample_App_User", "예상요금 정보 설정 결과 : $isSetTaxiCost")
 
             MzwTaxiFare.getInstance().setLogLevel(2)
+        }
+
+        val start_scenario_activity = findViewById<Button>(R.id.start_scenario_activity)
+        start_scenario_activity.setOnClickListener {
+            Intent(this, ScenarioActivity::class.java).apply {
+                MapSDK.getInstance().onDestroy()
+                
+                startActivity(this)
+                finish()
+            }
         }
 
         // TODO: 경로 옵션 별 경로 탐색
@@ -194,15 +206,22 @@ class MainActivity : AppCompatActivity(),
 //        tmapView = TMapView(this)
 //        tmapView?.setSKTMapApiKey(resources.getString(R.string.tmap_api_key))
 
-        playMapView = MapSDK.getInstance().playMapView(this)
+        playMapView = MapSDK.getInstance().playMapView(this@MainActivity)
         registListener()
         playMapView?.apply {
-//            this.initMap()
-            this.initMap(35.8662987, 128.5926972, 18)
-        }
+            MapSDK.getInstance().setOnMapInitalizeListener(this@MainActivity)
+            MapSDK.getInstance().onCreate(this, null) { isInit ->
+                if(isInit) {
+                    runOnUiThread {
+                        this.initMap(35.8662987, 128.5926972, 18)
 
-        val layouy_map = findViewById<LinearLayout>(R.id.layouy_map)
-        layouy_map.addView(playMapView)
+                        Log.d("Sample_App_User", "initMapView() playMapView= $playMapView")
+                        this@MainActivity.findViewById<FrameLayout>(R.id.mapView).addView(playMapView)
+                    }
+                    Log.d("Sample_App_User", "initMapView()")
+                }
+            }
+        }
     }
 
     fun registListener() {

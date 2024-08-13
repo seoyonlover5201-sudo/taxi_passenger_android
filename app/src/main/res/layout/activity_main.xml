@@ -12,13 +12,13 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <LinearLayout
-            android:id="@+id/layouy_map"
+        <FrameLayout
+            android:id="@+id/mapView"
             android:layout_width="300dp"
             android:layout_height="250dp"
             android:layout_gravity="center"
             android:orientation="vertical">
-        </LinearLayout>
+        </FrameLayout>
 
 
         <ImageView
@@ -27,16 +27,26 @@
             android:layout_height="wrap_content"
             android:visibility="gone"
             android:src="@drawable/compass2"></ImageView>
-<!--        <ImageView-->
-<!--            android:id="@+id/iv_lat_lon_point"-->
-<!--            android:layout_width="wrap_content"-->
-<!--            android:layout_height="wrap_content"-->
-<!--            android:layout_gravity="center"-->
-<!--            android:layout_marginBottom="18dp"-->
-<!--            android:src="@drawable/baseline_location_on_24" />-->
+        <!--        <ImageView-->
+        <!--            android:id="@+id/iv_lat_lon_point"-->
+        <!--            android:layout_width="wrap_content"-->
+        <!--            android:layout_height="wrap_content"-->
+        <!--            android:layout_gravity="center"-->
+        <!--            android:layout_marginBottom="18dp"-->
+        <!--            android:src="@drawable/baseline_location_on_24" />-->
 
 
     </FrameLayout>
+
+    <Button
+        android:id="@+id/start_scenario_activity"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:text="모의 테스트"
+        android:layout_marginTop="30dp"></Button>
+
     <Button
         android:id="@+id/button_search_routes"
         android:layout_width="wrap_content"
@@ -47,15 +57,15 @@
         app:layout_constraintBottom_toBottomOf="parent"
         android:layout_marginBottom="50dp"></Button>
 
-<!--    <Button-->
-<!--        android:id="@+id/button_waypoint_routes"-->
-<!--        android:layout_width="wrap_content"-->
-<!--        android:layout_height="wrap_content"-->
-<!--        android:text="경유지 설정"-->
-<!--        app:layout_constraintLeft_toLeftOf="parent"-->
-<!--        app:layout_constraintRight_toLeftOf="@id/change_setting"-->
-<!--        app:layout_constraintBottom_toBottomOf="parent"-->
-<!--        android:layout_marginBottom="50dp"></Button>-->
+    <!--    <Button-->
+    <!--        android:id="@+id/button_waypoint_routes"-->
+    <!--        android:layout_width="wrap_content"-->
+    <!--        android:layout_height="wrap_content"-->
+    <!--        android:text="경유지 설정"-->
+    <!--        app:layout_constraintLeft_toLeftOf="parent"-->
+    <!--        app:layout_constraintRight_toLeftOf="@id/change_setting"-->
+    <!--        app:layout_constraintBottom_toBottomOf="parent"-->
+    <!--        android:layout_marginBottom="50dp"></Button>-->
 
     <Button
         android:id="@+id/change_setting"

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 상단의 둥근 네모 -->
+    <item android:drawable="@drawable/ico_start_ny_top" />
+    <!-- 중간의 사각형 막대 -->
+    <item android:drawable="@drawable/ico_start_ny_middle" />
+    <!-- 하단의 원 -->
+    <item android:drawable="@drawable/ico_start_ny_bottom" />
+</layer-list>
