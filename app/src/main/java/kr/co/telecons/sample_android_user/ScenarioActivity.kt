@@ -37,6 +37,7 @@ import com.playmap.sdk.shape.PlayMapMarker
 import com.playmap.sdk.shape.PlayMapPolyLine
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mapsdk.MapSDK
+import kr.co.telecons.mapsdk.OnMarkerClickListener
 import kr.co.telecons.mapsdk.model.LatLon
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFareModel
@@ -225,7 +226,7 @@ class ScenarioActivity : AppCompatActivity(),
 
     private fun initMapView() {
         playMapView = MapSDK.getInstance().playMapView(this)
-        val zoomLevel = 18
+        val zoomLevel = 16
         playMapView?.apply {
             MapSDK.getInstance().setOnMapInitalizeListener(this@ScenarioActivity)
             MapSDK.getInstance().onCreate(this, null) { isInit ->
@@ -249,6 +250,12 @@ class ScenarioActivity : AppCompatActivity(),
         MapSDK.getInstance().setOnEnableScrollWithZoomLevelListener(this)
         MapSDK.getInstance().setOnDisableScrollWithZoomLevelListener(this)
         MapSDK.getInstance().setZoomLevelChangeListener(this)
+        MapSDK.getInstance().setOnMarkerClickListener(object: OnMarkerClickListener {
+            override fun OnMarkerClicked(id: String) {
+                Log.d("Sample_App_User", "OnMarkerClicked 클릭된 마커 id= $id")
+            }
+
+        })
     }
 
     private fun initWidgets() {
@@ -366,10 +373,12 @@ class ScenarioActivity : AppCompatActivity(),
 
                 playMapView!!.addPolyLine(POLYLINE_ID_NEAREST_ROAD, nearestRoadPolyLine)
 
-                MapSDK.getInstance().addMarkerItem(MARKER_ID_CAR, this)
+                MapSDK.getInstance().addMarkerItemTest(MARKER_ID_CAR, this)
             }
         }
     }
+
+    // FIXME jjyang 상용 수준에 적합하면 SDK로 함수 이동 필요.
     fun addCirclesTest() {
         val playMapCircle = PlayMapCircle()
         playMapCircle.radius = 50f
@@ -664,7 +673,11 @@ class ScenarioActivity : AppCompatActivity(),
 
     override fun onLocationUpdated(location: Location) {
         if(playMapView?.initFlag == true) {
+            Log.d("Sample_App_User", "onLocationUpdated() lat, lng= ${location.latitude}, ${location.longitude}, ${location.bearing}")
             MapSDK.getInstance().setLocationPoint(location.longitude, location.latitude)
+
+            // FIXME jjyang 현재위치 아이콘 앵글 테스트
+//            MapSDK.getInstance().setIconAngleTest(location.bearing)
         }
     }
 
@@ -717,7 +730,8 @@ class ScenarioActivity : AppCompatActivity(),
     override fun onMapInitEvent(zoom: Int, point: PlayMapPoint?) {
         Log.d("Sample_App_User", "onMapInitEvent [zoom= $zoom, point= ${point?.latitude}, ${point?.longitude}]")
 
-        addCirclesTest()
+        //FIXME jjyang Border에 그라데이션 적용된 Circle을 그리는 테스트
+//        addCirclesTest()
     }
 
     override fun onZoomLevelChangeEvent(zoom: Int) {
