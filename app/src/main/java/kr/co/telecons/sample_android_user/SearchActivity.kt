@@ -125,7 +125,7 @@ class SearchActivity: AppCompatActivity() {
             ) {
                 it?.searchPoiInfo?.pois?.poi?.apply {
                     this.forEach {
-                        resultKeywordResultList.add(PoiModel(name = it.name ?: "이름 없음", address = it.addr ?: "", latitude = it.frontLat ?: 0.0, longitude = it.frontLon ?: 0.0))
+                        resultKeywordResultList.add(PoiModel(name = it.name ?: "이름 없음", address = it.addr ?: "", latitude = it.noorLat ?: 0.0, longitude = it.noorLon ?: 0.0))
                     }
 
                     runOnUiThread {
