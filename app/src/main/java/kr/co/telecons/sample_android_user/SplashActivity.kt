@@ -10,6 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.Log
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
@@ -105,8 +106,34 @@ class SplashActivity: AppCompatActivity() {
     }
 
     private fun makeSensitivePermissionRequest() {
-        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(Uri.parse("package:" + this.packageName))
-        startActivity(intent)
+        showRequestPermissionDialog("백그라운드 위치 권한을 항상 허용으로 설정해주세요.",
+            pButton = {
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                    .setData(Uri.parse("package:" + this@SplashActivity.packageName))
+                startActivity(intent)
+            },
+            nButton = {
+                finish()
+            }
+        )
+    }
+
+    private fun showRequestPermissionDialog(message: String, pButton: () -> Unit, nButton: () -> Unit) {
+        AlertDialog.Builder(this).apply {
+            setTitle("권한 설정 필요")
+            setMessage(message)
+            setPositiveButton("확인") { dialog, _ ->
+                pButton()
+                dialog.dismiss()
+            }
+            setNegativeButton("취소") { dialog, _ ->
+                // 취소 버튼을 누르면 앱 종료
+                dialog.dismiss()
+                nButton()
+            }
+            create()
+            show()
+        }
     }
 
     override fun onRequestPermissionsResult(
@@ -115,5 +142,31 @@ class SplashActivity: AppCompatActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
+        val isAllPermissionGranted = if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
+            } else {
+                true
+            }
+        } else {
+            false
+        }
+
+        if(isAllPermissionGranted) {
+            initializeUserSdk()
+        } else {
+            showRequestPermissionDialog("모든 권한을 허용으로 설정해주세요.",
+                pButton = {
+                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        .setData(Uri.parse("package:" + this@SplashActivity.packageName))
+                    startActivity(intent)
+                },
+                nButton = {
+                    finish()
+                }
+            )
+        }
     }
 }

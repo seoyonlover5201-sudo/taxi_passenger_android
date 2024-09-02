@@ -245,7 +245,7 @@ class ScenarioActivity : AppCompatActivity(),
             MapSDK.getInstance().onCreate(this, null) { isInit ->
                 if(isInit) {
                     runOnUiThread {
-                        initMap(35.8664361, 128.59261108, zoomLevel)
+                        initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, zoomLevel)
                         binding.layoutMap.addView(playMapView)
                     }
 
@@ -362,10 +362,10 @@ class ScenarioActivity : AppCompatActivity(),
 
                         marker.icon = startIcon
                         marker.position = "bottom"
+
                         MapSDK.getInstance().addMarkerItem("marker_${id}", marker)
                     }
                     "마커 삭제" -> {
-
                     }
                     "커스텀 마커 추가" -> {
                         val markerItem2 = RippleMarkerSample(this)
@@ -391,11 +391,11 @@ class ScenarioActivity : AppCompatActivity(),
                         MapSDK.getInstance().removeAllPlayMapPolyLine()
                     }
                     "PlayMapMarker 가져오기" -> {
-                        val marker = MapSDK.getInstance().getMarkerItem("marker_red_3")
+                        val marker = MapSDK.getInstance().getMarkerItem("marker_blue_2")
                         runOnUiThread {
                             if(marker != null) {
                                 Log.d("Sample_App_User", "마커 ID: ${marker.id}")
-                                binding.tvEventMsg.text = "마커 ID: ${marker.id}"
+                                marker.markerZindex = 10
                             } else {
                                 Log.d("Sample_App_User", "마커 ID: null")
                                 binding.tvEventMsg.text = "`marker_red_3`에 해당하는 마커가 없습니다."
@@ -784,7 +784,7 @@ class ScenarioActivity : AppCompatActivity(),
                         runOnUiThread {
                             startLocationStrPrefix = "현위치:"
                             binding.tvStart.text = startLocationStrPrefix + "${it.name}"
-                            MapSDK.getInstance().setCenterPoint(128.59261108,35.8664361,  false)
+                            MapSDK.getInstance().setCenterPoint(location.longitude,location.latitude,  false)
                             val bitmap = (AppCompatResources.getDrawable(this, R.drawable.ic_point_img) as BitmapDrawable).bitmap
                             MapSDK.getInstance().setIcon(bitmap)
                             val playMapPoint = PlayMapPoint(location.latitude, location.longitude)
