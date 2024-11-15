@@ -54,51 +54,154 @@ class MainActivity : AppCompatActivity(),
         Log.d("Sample_App_User", "초기화 결과 : $initUserSDK")
 
         if (initUserSDK == 1) {
+            Log.d("jsjung", "1")
             // 2. 예상요금 정보 설정
+
+            /*
+
+             */
             var isSetTaxiCost = MzwTaxiFare.getInstance().SetTaxiCostInfo(
                 arrayListOf(
                     TaxiCostInfo(
                         nTaxiType = 0,
-                        nBasicRate = 4800,
-                        nBasicDist = 1600,
+                        nBasicRate = 4000,
+                        nBasicDist = 1400,
                         nRatePerDist = 100,
                         nRatePerTime = 100,
                         nMaxSpeed = 15,
-                        nCalcDistance = 131,
+                        nCalcDistance = 110,
                         nTimeRate = 30,
                         taxiExchargeRate = arrayListOf(
                             TaxiCostInfo.ExchargeRate(
-                                nTime = 11,
-                                fComplexRate = 0.1f,
-                                fTimeRate = 0.1f
-                            )
-                        ),
-                        fRangeSurcharge = 0.3f,
-                        nCalcType = 0
-                    ),
-                    TaxiCostInfo(
-                        nTaxiType = 1,
-                        nBasicRate = 5800,
-                        nBasicDist = 1600,
-                        nRatePerDist = 120,
-                        nRatePerTime = 120,
-                        nMaxSpeed = 15,
-                        nCalcDistance = 131,
-                        nTimeRate = 30,
-                        taxiExchargeRate = arrayListOf(
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 11,
-                                fComplexRate = 0.3f,
+                                nTime = 0,
+                                fComplexRate = 0.62f,
                                 fTimeRate = 0.3f
-                            )
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 1,
+                                fComplexRate = 0.62f,
+                                fTimeRate = 0.3f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 2,
+                                fComplexRate = 0.62f,
+                                fTimeRate = 0.3f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 3,
+                                fComplexRate = 0.62f,
+                                fTimeRate = 0.3f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 4,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 5,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 6,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 7,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 8,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 9,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 10,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 11,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 12,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 13,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 14,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 15,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 16,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 17,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 18,
+                                fComplexRate = 0.2f,
+                                fTimeRate = 0.2f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 19,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 20,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 21,
+                                fComplexRate = 0f,
+                                fTimeRate = 0f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 22,
+                                fComplexRate = 0.62f,
+                                fTimeRate = 0.3f
+                            ),
+                            TaxiCostInfo.ExchargeRate(
+                                nTime = 23,
+                                fComplexRate = 0.62f,
+                                fTimeRate = 0.3f
+                            ),
                         ),
-                        fRangeSurcharge = 0.3f,
+                        fRangeSurcharge = 0.32f,
                         nCalcType = 0
                     )
                 )
             )
-
             Log.d("Sample_App_User", "예상요금 정보 설정 결과 : $isSetTaxiCost")
+
+            Log.d("jsjung", "2 : $isSetTaxiCost")
+
 
             MzwTaxiFare.getInstance().setLogLevel(2)
         }
@@ -216,6 +319,7 @@ class MainActivity : AppCompatActivity(),
                         this.initMap(35.8662987, 128.5926972, 18)
 
                         Log.d("Sample_App_User", "initMapView() playMapView= $playMapView")
+                        this@MainActivity.findViewById<FrameLayout>(R.id.mapView).removeAllViews()
                         this@MainActivity.findViewById<FrameLayout>(R.id.mapView).addView(playMapView)
                     }
                     Log.d("Sample_App_User", "initMapView()")
@@ -271,7 +375,6 @@ class MainActivity : AppCompatActivity(),
         var trafficInfoValue: MzwTaxiFareModel.SearchResponse? = null
 
         response.keys.forEach { searchOption ->
-
 //            var polyLine = TMapPolyLine()
 //            polyLine.lineColor = Color.LTGRAY
 //            polyLine.outLineColor = Color.LTGRAY
@@ -386,10 +489,10 @@ class MainActivity : AppCompatActivity(),
 //                startY = 37.556074,
 //                endX = 126.5660168,   //도착 좌표(영종도 씨사이드파크)
 //                endY = 37.4819257,
-                startX = 126.881526, //시작 좌표(가산디지털단지역)
-                startY = 37.480518,
-                endX = 126.9718732,   //도착 좌표(영종도 씨사이드파크)
-                endY = 37.556074,
+                startX = 128.590809, //시작 좌표(가산디지털단지역)
+                startY = 35.866076,
+                endX = 127.110567,   //도착 좌표(영종도 씨사이드파크)
+                endY = 36.819010,
                 carType = MzwTaxiFareModel.CarType.small,
                 oilType = MzwTaxiFareModel.OilType.lpg,
                 hipass = MzwTaxiFareModel.Hipass.use,

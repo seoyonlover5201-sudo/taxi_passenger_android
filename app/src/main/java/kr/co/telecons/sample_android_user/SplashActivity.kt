@@ -12,6 +12,7 @@ import android.provider.Settings
 import android.util.Log
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatButton
 import androidx.core.app.ActivityCompat
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
@@ -92,8 +93,15 @@ class SplashActivity: AppCompatActivity() {
             Handler(Looper.getMainLooper()).postDelayed({
                 startActivity(Intent(this, MainActivity::class.java))
                 overridePendingTransition(0, 0)
-                finish()
+//                finish()
             }, 1000)
+
+
+            var button = findViewById<AppCompatButton>(R.id.test_button)
+            button.setOnClickListener {
+                startActivity(Intent(this, MainActivity::class.java))
+                overridePendingTransition(0, 0)
+            }
         }
     }
 

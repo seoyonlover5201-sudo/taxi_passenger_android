@@ -43,8 +43,10 @@ import com.playmap.sdk.PlayMapView
 import com.playmap.sdk.shape.PlayMapCircle
 import com.playmap.sdk.shape.PlayMapMarker
 import com.playmap.sdk.shape.PlayMapPolyLine
+import kr.co.telecons.enginelib.mzw.MzwMain
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mapsdk.MapSDK
+import kr.co.telecons.mapsdk.enums.ReverseLabelKind
 import kr.co.telecons.mapsdk.model.LatLon
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFareModel
@@ -467,10 +469,16 @@ class ScenarioActivity : AppCompatActivity(),
     private fun findNearestRoads(centerPoint: PlayMapPoint) {
         viewType.isStart {
             MapSDK.getInstance().findNearestRoads(LatLon(centerPoint.latitude, centerPoint.longitude)) { nearestRoadPoint ->
-                nearestRoadPoint?.run {
-                    val carPoint = PlayMapPoint(this.lat, this.lon)
 
-                    drawNearestRoadInstance(carPoint, this.angle.toFloat())
+                nearestRoadPoint?.run {
+                    if (this.isRoadPassable) {
+                        val carPoint = PlayMapPoint(this.lat, this.lon)
+
+                        drawNearestRoadInstance(carPoint, this.angle.toFloat())
+                    } else {
+                        Log.d("jsjung", "통행 불가 지역 입니다.")
+                    }
+
                 }
             }
         }
@@ -750,7 +758,11 @@ class ScenarioActivity : AppCompatActivity(),
         MzwTaxiFare.getInstance().searchRouteByOptions(
             context = this,
             request = MzwTaxiFareModel.SearchRequest(
-                options = listOf(MzwTaxiFareModel.SearchOption.OPTIMUM/*, MzwTaxiFareModel.SearchOption.SHORTEST_DISTANCE, MzwTaxiFareModel.SearchOption.MINTIME*/),
+                options = listOf(
+                    MzwTaxiFareModel.SearchOption.OPTIMUM,
+                    MzwTaxiFareModel.SearchOption.SHORTEST_DISTANCE,
+                    MzwTaxiFareModel.SearchOption.MINTIME
+                ),
 //                startX = 126.9718732, //시작 좌표(서울역)
 //                startY = 37.556074,
 //                endX = 126.5660168,   //도착 좌표(영종도 씨사이드파크)
@@ -822,6 +834,7 @@ class ScenarioActivity : AppCompatActivity(),
             addressType = "A03"
         ) { response ->
             response?.let {
+
                 val label = it.reverseLabel
                 if(!it.reverseLabel.isNullOrEmpty()) {
                     label?.get(0)?.poiInfo?.let {
