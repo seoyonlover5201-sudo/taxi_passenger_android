@@ -7,6 +7,7 @@ import android.graphics.Matrix
 import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.util.Log
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -311,16 +312,18 @@ class MainActivity : AppCompatActivity(),
 
         playMapView = MapSDK.getInstance().playMapView(this@MainActivity)
         registListener()
-        playMapView?.apply {
+        playMapView?.let {
             MapSDK.getInstance().setOnMapInitalizeListener(this@MainActivity)
-            MapSDK.getInstance().onCreate(this, null) { isInit ->
+            MapSDK.getInstance().onCreate(it, null) { isInit ->
                 if(isInit) {
                     runOnUiThread {
-                        this.initMap(35.8662987, 128.5926972, 18)
+                        it.initMap(35.8662987, 128.5926972, 18)
 
-                        Log.d("Sample_App_User", "initMapView() playMapView= $playMapView")
-                        this@MainActivity.findViewById<FrameLayout>(R.id.mapView).removeAllViews()
-                        this@MainActivity.findViewById<FrameLayout>(R.id.mapView).addView(playMapView)
+                        Log.d("Sample_App_User", "initMapView() playMapView= $it")
+                        if(it.parent != null) {
+                            (it.parent as ViewGroup).removeView(it)
+                        }
+                        this@MainActivity.findViewById<FrameLayout>(R.id.mapView).addView(it)
                     }
                     Log.d("Sample_App_User", "initMapView()")
                 }
