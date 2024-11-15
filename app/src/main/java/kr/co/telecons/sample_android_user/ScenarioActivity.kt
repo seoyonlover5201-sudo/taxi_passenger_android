@@ -43,10 +43,8 @@ import com.playmap.sdk.PlayMapView
 import com.playmap.sdk.shape.PlayMapCircle
 import com.playmap.sdk.shape.PlayMapMarker
 import com.playmap.sdk.shape.PlayMapPolyLine
-import kr.co.telecons.enginelib.mzw.MzwMain
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mapsdk.MapSDK
-import kr.co.telecons.mapsdk.enums.ReverseLabelKind
 import kr.co.telecons.mapsdk.model.LatLon
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFareModel
@@ -147,7 +145,12 @@ class ScenarioActivity : AppCompatActivity(),
                             Toast.makeText(this@ScenarioActivity, "'뒤로' 버튼을 한번 더 누르면 종료됩니다.", Toast.LENGTH_SHORT).show()
                         }
                     } else {
-                        finish()
+                        Intent(this@ScenarioActivity, MainActivity::class.java).apply {
+//                            MapSDK.getInstance().onDestroy()
+
+                            startActivity(this)
+                            finish()
+                        }
                     }
                 }
                 viewType.isDest {
@@ -213,7 +216,6 @@ class ScenarioActivity : AppCompatActivity(),
         Log.d("Sample_App_User", "onStart()")
 
         FusedLocationProvider.getInstance(this@ScenarioActivity).startLocationUpdates(this@ScenarioActivity)
-        playMapView?.onStart()
     }
 
     override fun onPause() {
@@ -221,21 +223,19 @@ class ScenarioActivity : AppCompatActivity(),
         Log.d("Sample_App_User", "onPause()")
 
         FusedLocationProvider.getInstance(this@ScenarioActivity).stopLocationUpdates()
-        playMapView?.onPause()
     }
 
     override fun onStop() {
         super.onStop()
         Log.d("Sample_App_User", "onStop()")
-        playMapView?.onStop()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         FusedLocationProvider.getInstance(this).removeLocationUpdateListener()
         Log.d("Sample_App_User", "onDestroy()")
-        MapSDK.getInstance().onDestroy()
-        MzwTaxiFare.getInstance().onDestroy()
+//        MapSDK.getInstance().onDestroy()
+//        MzwTaxiFare.getInstance().onDestroy()
         playMapView = null
     }
 

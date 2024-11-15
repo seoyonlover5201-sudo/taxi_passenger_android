@@ -7,10 +7,8 @@ import android.graphics.Matrix
 import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.util.Log
-import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
-import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import com.playmap.sdk.PlayMapPoint
@@ -24,6 +22,8 @@ import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFareModel
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
 import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
+import kr.co.telecons.sample_android_user.ScenarioActivity.Companion.TELECONS_LATITUDE
+import kr.co.telecons.sample_android_user.ScenarioActivity.Companion.TELECONS_LONGITUDE
 
 
 class MainActivity : AppCompatActivity(),
@@ -32,26 +32,18 @@ class MainActivity : AppCompatActivity(),
     MapSDK.OnDisableScrollWithZoomLevelCallback,
     MapSDK.OnPlayMapInitListener,
     MapSDK.OnZoomLevelChangeListener{
-    //    private var tmapView : TMapView? = null
     private var playMapView: PlayMapView? = null
-    var markerItem: PlayMapMarker? = null
-    var markerItem2: PlayMapMarker2? = null
-    var iconVisibility: Boolean = false
+    private var markerItem: PlayMapMarker? = null
+    private var markerItem2: PlayMapMarker2? = null
+    private var iconVisibility: Boolean = false
+    private var userPolyLine: PlayMapPolyLine? = null
 
-
-    var linkStartMarkerItem: PlayMapMarker? = null
-    var linkEndMarkerItem: PlayMapMarker? = null
-
-    var linkPolyLine: PlayMapPolyLine? = null
-    var userPolyLine: PlayMapPolyLine? = null
-
-    var testImage: ImageView? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         // 1. SDK 초기화 및 기본 정보 설정
-        var initUserSDK = MzwTaxiFare.getInstance().Initialize(this)
+        val initUserSDK = MzwTaxiFare.getInstance().Initialize(this)
         Log.d("Sample_App_User", "초기화 결과 : $initUserSDK")
 
         if (initUserSDK == 1) {
@@ -207,11 +199,37 @@ class MainActivity : AppCompatActivity(),
             MzwTaxiFare.getInstance().setLogLevel(2)
         }
 
+        initMapView()
+    }
+
+    private fun initMapView() {
+        runOnUiThread {
+            playMapView = MapSDK.getInstance().playMapView(this)
+            val zoomLevel = 16
+            playMapView?.apply {
+                MapSDK.getInstance().setOnMapInitalizeListener(this@MainActivity)
+                MapSDK.getInstance().onCreate(this, null) { isInit ->
+                    if(isInit) {
+                        runOnUiThread {
+                            initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, zoomLevel)
+                            
+                            this@MainActivity.findViewById<FrameLayout>(R.id.mapView).addView(playMapView)
+                        }
+
+                        registListener()
+                        initWidgets()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun initWidgets() {
         val start_scenario_activity = findViewById<Button>(R.id.start_scenario_activity)
         start_scenario_activity.setOnClickListener {
             Intent(this, ScenarioActivity::class.java).apply {
-                MapSDK.getInstance().onDestroy()
-                
+//                MapSDK.getInstance().onDestroy()
+
                 startActivity(this)
                 finish()
             }
@@ -225,9 +243,6 @@ class MainActivity : AppCompatActivity(),
 
             searchRouteByOptions()
         }
-//        button_waypoint_routes.setOnClickListener {
-//            searchWaypointByOption()
-//        }
 
         val change_setting = findViewById<Button>(R.id.change_setting)
         change_setting.setOnClickListener {
@@ -258,7 +273,7 @@ class MainActivity : AppCompatActivity(),
         }
 
 
-        var change_marker_visibility = findViewById<Button>(R.id.change_marker_visibility)
+        val change_marker_visibility = findViewById<Button>(R.id.change_marker_visibility)
         change_marker_visibility.text = if(iconVisibility) { "위치 마커 숨기기" } else { "위치 마커 표출" }
         change_marker_visibility.setOnClickListener {
             iconVisibility = !iconVisibility
@@ -267,11 +282,11 @@ class MainActivity : AppCompatActivity(),
         }
 
 
-        var add_marker = findViewById<Button>(R.id.add_marker)
+        val add_marker = findViewById<Button>(R.id.add_marker)
         add_marker.setOnClickListener {
             val bitmap = (AppCompatResources.getDrawable(this, R.drawable.ic_point_img) as BitmapDrawable).bitmap
             MapSDK.getInstance().setIcon(bitmap)
-            val playMapPoint = PlayMapPoint(35.8662987, 128.5926972)
+            val playMapPoint = PlayMapPoint(TELECONS_LATITUDE, TELECONS_LONGITUDE)
             MapSDK.getInstance().setIconLocationPoint(playMapPoint)
             MapSDK.getInstance().setIconVisibility(true)
             iconVisibility = true
@@ -285,7 +300,7 @@ class MainActivity : AppCompatActivity(),
             true
         }
 
-        var add_marker2 = findViewById<Button>(R.id.add_marker2)
+        val add_marker2 = findViewById<Button>(R.id.add_marker2)
         add_marker2.setOnClickListener {
             if(markerItem2 == null) {
                 markerItem2 = RippleMarkerSample(this)
@@ -306,32 +321,9 @@ class MainActivity : AppCompatActivity(),
             }
             true
         }
-
-//        tmapView = TMapView(this)
-//        tmapView?.setSKTMapApiKey(resources.getString(R.string.tmap_api_key))
-
-        playMapView = MapSDK.getInstance().playMapView(this@MainActivity)
-        registListener()
-        playMapView?.let {
-            MapSDK.getInstance().setOnMapInitalizeListener(this@MainActivity)
-            MapSDK.getInstance().onCreate(it, null) { isInit ->
-                if(isInit) {
-                    runOnUiThread {
-                        it.initMap(35.8662987, 128.5926972, 18)
-
-                        Log.d("Sample_App_User", "initMapView() playMapView= $it")
-                        if(it.parent != null) {
-                            (it.parent as ViewGroup).removeView(it)
-                        }
-                        this@MainActivity.findViewById<FrameLayout>(R.id.mapView).addView(it)
-                    }
-                    Log.d("Sample_App_User", "initMapView()")
-                }
-            }
-        }
     }
 
-    fun registListener() {
+    private fun registListener() {
         MapSDK.getInstance().setOnEnableScrollWithZoomLevelListener(this)
         MapSDK.getInstance().setOnDisableScrollWithZoomLevelListener(this)
         MapSDK.getInstance().setOnMapInitalizeListener(this)
@@ -394,7 +386,7 @@ class MainActivity : AppCompatActivity(),
 //            item?.route?.VertexArray?.forEach { data ->
 //                polyLine.addLinePoint(TMapPoint(data.dY, data.dX))
 //            }
-            var polyLine = PlayMapPolyLine()
+            val polyLine = PlayMapPolyLine()
             polyLine.lineColor = Color.parseColor("#5181ff");
             polyLine.outLineColor = Color.parseColor("#5181ff");
 //            polyLine.lineColor = Color.LTGRAY
@@ -402,7 +394,7 @@ class MainActivity : AppCompatActivity(),
             polyLine.lineAlpha = 1f
             polyLine.lineWidth = 4f
 
-            var item = response[searchOption]
+            val item = response[searchOption]
             Log.d("Sample_App_User"," --------------------------------------------------------")
             Log.d("Sample_App_User", "search data searchOption: $searchOption")
             Log.d("Sample_App_User", "search totalTime: ${item?.totalTime} totalDistance: ${item?.totalDistance}")
@@ -444,26 +436,25 @@ class MainActivity : AppCompatActivity(),
 
 
         // 시작, 도착 위치에 마커 그리기.
-        var startPointX = response[response.keys.first()]?.route?.VertexArray?.first()?.dX
-        var startPointY = response[response.keys.first()]?.route?.VertexArray?.first()?.dY
+        val startPointX = response[response.keys.first()]?.route?.VertexArray?.first()?.dX
+        val startPointY = response[response.keys.first()]?.route?.VertexArray?.first()?.dY
 
-        var startMarker = PlayMapMarker()
+        val startMarker = PlayMapMarker()
         startMarker.mapPoint = PlayMapPoint(startPointY!!, startPointX!!)
-        var startIcon = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.ico_end_ny) as BitmapDrawable).bitmap
-        var ss = Bitmap.createScaledBitmap(startIcon, 100, 100, true)
+        val startIcon = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.ico_end_ny) as BitmapDrawable).bitmap
 
         startMarker.icon = startIcon//ss
         startMarker.position = "bottom"
 
         MapSDK.getInstance().addMarkerItem("startPoint", startMarker)
 
-        var endPointX = response[response.keys.first()]?.route?.VertexArray?.last()?.dX
-        var endPointY = response[response.keys.first()]?.route?.VertexArray?.last()?.dY
+        val endPointX = response[response.keys.first()]?.route?.VertexArray?.last()?.dX
+        val endPointY = response[response.keys.first()]?.route?.VertexArray?.last()?.dY
 
-        var endMarker = PlayMapMarker()
+        val endMarker = PlayMapMarker()
         endMarker.mapPoint = PlayMapPoint(endPointY!!, endPointX!!)
-        var endIcon = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.ico_end_ny) as BitmapDrawable).bitmap
-        var ee = Bitmap.createScaledBitmap(endIcon, 100, 100, true)
+        val endIcon = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.ico_end_ny) as BitmapDrawable).bitmap
+        val ee = Bitmap.createScaledBitmap(endIcon, 100, 100, true)
         endMarker.icon = ee
         endMarker.position = "bottom"
 
@@ -644,16 +635,6 @@ class MainActivity : AppCompatActivity(),
     }
 
     fun drawMarker(point: PlayMapPoint, angle: Float) {
-//        playMapView?.apply {
-//            var pixelPoint = playMapView!!.getPointToPixel(point)
-//            testImage?.apply {
-//                runOnUiThread {
-//                    this.x = pixelPoint.x - (this.width / 2)
-//                    this.y = pixelPoint.y - (this.height / 2)
-//                }
-//            }
-//        }
-
         markerItem?.apply {
             this.mapPoint = point
             var bitmap = (AppCompatResources.getDrawable(this@MainActivity, R.drawable.car) as BitmapDrawable).bitmap
