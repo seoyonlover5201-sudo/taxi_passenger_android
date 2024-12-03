@@ -207,12 +207,17 @@ class MainActivity : AppCompatActivity(),
             playMapView = MapSDK.getInstance().playMapView(this)
             val zoomLevel = 16
             playMapView?.apply {
+                Log.d("naheen", "start..")
                 MapSDK.getInstance().setOnMapInitalizeListener(this@MainActivity)
-                MapSDK.getInstance().onCreate(this, null) { isInit ->
-                    if(isInit) {
+                MapSDK.getInstance().onCreate(this, null) { error ->
+                    error?.apply {
+                        // Error!
+                        Log.d("naheen", "error.. $error")
+                    } ?: run {
                         runOnUiThread {
+                            Log.d("naheen", "success")
                             initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, zoomLevel)
-                            
+
                             this@MainActivity.findViewById<FrameLayout>(R.id.mapView).addView(playMapView)
                         }
 

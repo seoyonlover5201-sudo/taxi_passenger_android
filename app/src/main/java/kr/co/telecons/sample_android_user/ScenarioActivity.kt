@@ -244,8 +244,10 @@ class ScenarioActivity : AppCompatActivity(),
         val zoomLevel = 16
         playMapView?.apply {
             MapSDK.getInstance().setOnMapInitalizeListener(this@ScenarioActivity)
-            MapSDK.getInstance().onCreate(this, null) { isInit ->
-                if(isInit) {
+            MapSDK.getInstance().onCreate(this, null) { error ->
+                error?.apply {
+
+                } ?: kotlin.run {
                     runOnUiThread {
                         initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, zoomLevel)
                         binding.layoutMap.addView(playMapView)
