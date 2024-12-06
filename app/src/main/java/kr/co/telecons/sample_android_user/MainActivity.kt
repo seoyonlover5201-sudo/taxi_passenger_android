@@ -207,22 +207,19 @@ class MainActivity : AppCompatActivity(),
             playMapView = MapSDK.getInstance().playMapView(this)
             val zoomLevel = 16
             playMapView?.apply {
-                Log.d("naheen", "start..")
+                Log.d("jsjung", "start..")
                 MapSDK.getInstance().setOnMapInitalizeListener(this@MainActivity)
-                MapSDK.getInstance().onCreate(this, null) { error ->
-                    error?.apply {
-                        // Error!
-                        Log.d("naheen", "error.. $error")
-                    } ?: run {
+                MapSDK.getInstance().onCreate(this, null) { isSuccess ->
+
+                    if(isSuccess) {
                         runOnUiThread {
-                            Log.d("naheen", "success")
+                            Log.d("jsjung", "success")
                             initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, zoomLevel)
 
                             this@MainActivity.findViewById<FrameLayout>(R.id.mapView).addView(playMapView)
                         }
 
-                        registListener()
-                        initWidgets()
+
                     }
                 }
             }
@@ -697,6 +694,9 @@ class MainActivity : AppCompatActivity(),
 
     override fun onMapInitEvent(zoom: Int, point: PlayMapPoint?) {
         Log.d("Sample_App_User", "onMapInitEvent call")
+
+        registListener()
+        initWidgets()
 
 //        MapSDK.getInstance().setMapRotate(true)
 //        MapSDK.getInstance().setZoomEnabled(false)

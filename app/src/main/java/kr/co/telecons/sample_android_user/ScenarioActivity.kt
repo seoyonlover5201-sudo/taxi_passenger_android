@@ -244,10 +244,8 @@ class ScenarioActivity : AppCompatActivity(),
         val zoomLevel = 16
         playMapView?.apply {
             MapSDK.getInstance().setOnMapInitalizeListener(this@ScenarioActivity)
-            MapSDK.getInstance().onCreate(this, null) { error ->
-                error?.apply {
-
-                } ?: kotlin.run {
+            MapSDK.getInstance().onCreate(this, null) { isSuccess ->
+                if(isSuccess) {
                     runOnUiThread {
                         initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, zoomLevel)
                         binding.layoutMap.addView(playMapView)
@@ -306,7 +304,6 @@ class ScenarioActivity : AppCompatActivity(),
             }
             binding.btnSelectDest.setOnClickListener {
                 SearchActivity.instance?.invoke()?.finish()
-
                 Intent(this, ScenarioActivity::class.java).apply {
                     putExtra(EXTRA_VIEW_TYPE, ViewType.SearchRoute.name)
                     putExtra(EXTRA_START_POI_LATITUDE, intent.getDoubleExtra(EXTRA_START_POI_LATITUDE, 0.0))
@@ -653,7 +650,7 @@ class ScenarioActivity : AppCompatActivity(),
                 val circleItems = playMapView?.circles
 
                 if (!circleItems.isNullOrEmpty() && circleItems.containsKey(id)) {
-                    Log.e("Sample_App_User", "addCircle() " + String.format(getString(R.string.exist_marker_id), id))
+//                    Log.e("Sample_App_User", "addCircle() " + String.format(getString(R.string.exist_marker_id), id))
                 } else {
                     circleItem.id = id
                     val symbolLayerId = "symbol-layer-id"
@@ -985,7 +982,7 @@ class ScenarioActivity : AppCompatActivity(),
         Log.d("Sample_App_User", "search data startPoint ${startPointY}, $startPointX")
         val startMarker = PlayMapMarker()
         startMarker.mapPoint = PlayMapPoint(startPointY!!, startPointX!!)
-        val startIcon = (AppCompatResources.getDrawable(this@ScenarioActivity, R.drawable.ic_start) as BitmapDrawable).bitmap
+        val startIcon = (AppCompatResources.getDrawable(this@ScenarioActivity, R.drawable.start_point) as BitmapDrawable).bitmap
         startMarker.icon = startIcon
         startMarker.position = "bottom"
 
