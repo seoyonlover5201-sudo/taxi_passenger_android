@@ -86,96 +86,6 @@ class MainActivity : AppCompatActivity(),
                                 fTimeRate = 0.3f
                             ),
                             TaxiCostInfo.ExchargeRate(
-                                nTime = 4,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 5,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 6,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 7,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 8,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 9,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 10,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 11,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 12,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 13,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 14,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 15,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 16,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 17,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 18,
-                                fComplexRate = 0.2f,
-                                fTimeRate = 0.2f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 19,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 20,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
-                                nTime = 21,
-                                fComplexRate = 0f,
-                                fTimeRate = 0f
-                            ),
-                            TaxiCostInfo.ExchargeRate(
                                 nTime = 22,
                                 fComplexRate = 0.62f,
                                 fTimeRate = 0.3f
@@ -210,16 +120,12 @@ class MainActivity : AppCompatActivity(),
                 Log.d("jsjung", "start..")
                 MapSDK.getInstance().setOnMapInitalizeListener(this@MainActivity)
                 MapSDK.getInstance().onCreate(this, null) { isSuccess ->
-
                     if(isSuccess) {
                         runOnUiThread {
                             Log.d("jsjung", "success")
                             initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, zoomLevel)
-
                             this@MainActivity.findViewById<FrameLayout>(R.id.mapView).addView(playMapView)
                         }
-
-
                     }
                 }
             }
@@ -266,7 +172,7 @@ class MainActivity : AppCompatActivity(),
                                 fTimeRate = 0.1f
                             )
                         ),
-                        fRangeSurcharge = 0.3f,
+                        fRangeSurcharge = 0.32f,
                         nCalcType = 0
                     )
                 )
@@ -485,10 +391,10 @@ class MainActivity : AppCompatActivity(),
 //                startY = 37.556074,
 //                endX = 126.5660168,   //도착 좌표(영종도 씨사이드파크)
 //                endY = 37.4819257,
-                startX = 128.590809, //시작 좌표(가산디지털단지역)
-                startY = 35.866076,
-                endX = 127.110567,   //도착 좌표(영종도 씨사이드파크)
-                endY = 36.819010,
+                startX = 127.114705, //시작 좌표(가산디지털단지역)
+                startY = 36.795736,
+                endX = 126.933483,   //도착 좌표(영종도 씨사이드파크)
+                endY = 36.773658,
                 carType = MzwTaxiFareModel.CarType.small,
                 oilType = MzwTaxiFareModel.OilType.lpg,
                 hipass = MzwTaxiFareModel.Hipass.use,

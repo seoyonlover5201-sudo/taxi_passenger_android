@@ -827,13 +827,16 @@ class ScenarioActivity : AppCompatActivity(),
      */
     override fun onDisableScrollWithZoomLevelEvent(zoom: Float, centerPoint: PlayMapPoint) {
         Log.d("Sample_App_User", "onDisableScrollWithZoomLevelEvent()")
+
+        //36.48190423120082
+        //
+
         MapSDK.getInstance().reverseGeocoding(
-            lat = centerPoint.latitude.toString(),
-            lon = centerPoint.longitude.toString(),
-            addressType = "A03"
+            lat = "36.48190423120082",
+            lon = "127.27356755674562",
+            addressType = "A00"
         ) { response ->
             response?.let {
-
                 val label = it.reverseLabel
                 if(!it.reverseLabel.isNullOrEmpty()) {
                     label?.get(0)?.poiInfo?.let {
