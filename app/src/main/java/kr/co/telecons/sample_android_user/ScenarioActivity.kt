@@ -48,6 +48,7 @@ import kr.co.telecons.mapsdk.MapSDK
 import kr.co.telecons.mapsdk.model.LatLon
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFareModel
+import kr.co.telecons.mzwtaxifarelib.beans.ExpectedFareType
 import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
 import kr.co.telecons.sample_android_user.databinding.ActivityScenarioBinding
 import kr.co.telecons.sample_android_user.fused.FusedLocationProvider
@@ -773,7 +774,8 @@ class ScenarioActivity : AppCompatActivity(),
                 carType = MzwTaxiFareModel.CarType.small,
                 oilType = MzwTaxiFareModel.OilType.lpg,
                 hipass = MzwTaxiFareModel.Hipass.use,
-                areaCode = MzwTaxiFareModel.AreaCode.cheonan
+                areaCode = MzwTaxiFareModel.AreaCode.cheonan,
+                expectedFareType = ExpectedFareType.DO
             ),
             onSearchRouteListener = this
         )
