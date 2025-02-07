@@ -42,6 +42,7 @@ class SplashActivity: AppCompatActivity() {
         if (initUserSDK == 1) {
             // 2. 예상요금 정보 설정
             val isSetTaxiCost = MzwTaxiFare.getInstance().SetTaxiCostInfo(
+                this,
                 arrayListOf(
                     TaxiCostInfo(
                         nTaxiType = 0,

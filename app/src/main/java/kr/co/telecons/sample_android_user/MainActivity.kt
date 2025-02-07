@@ -18,6 +18,7 @@ import com.playmap.sdk.shape.PlayMapPolyLine
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mapsdk.MapSDK
 import kr.co.telecons.mapsdk.PlayMapMarker2
+import kr.co.telecons.mapsdk.listener.MapGlobalListener
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFareModel
 import kr.co.telecons.mzwtaxifarelib.beans.ExpectedFareType
@@ -42,7 +43,11 @@ class MainActivity : AppCompatActivity(),
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-
+        MapSDK.getInstance().setMapGlobalListener(object : MapGlobalListener {
+            override fun needAuthentication() {
+                Log.d("test", "needAuthentication")
+            }
+        })
         // 1. SDK 초기화 및 기본 정보 설정
         val initUserSDK = MzwTaxiFare.getInstance().Initialize(this)
         Log.d("Sample_App_User", "초기화 결과 : $initUserSDK")
@@ -50,11 +55,8 @@ class MainActivity : AppCompatActivity(),
         if (initUserSDK == 1) {
             Log.d("jsjung", "1")
             // 2. 예상요금 정보 설정
-
-            /*
-
-             */
             var isSetTaxiCost = MzwTaxiFare.getInstance().SetTaxiCostInfo(
+                this,
                 arrayListOf(
                     TaxiCostInfo(
                         nTaxiType = 0,
@@ -156,6 +158,7 @@ class MainActivity : AppCompatActivity(),
         val change_setting = findViewById<Button>(R.id.change_setting)
         change_setting.setOnClickListener {
             var isSetTaxiCost = MzwTaxiFare.getInstance().SetTaxiCostInfo(
+                this,
                 arrayListOf(
                     TaxiCostInfo(
                         nTaxiType = 0,

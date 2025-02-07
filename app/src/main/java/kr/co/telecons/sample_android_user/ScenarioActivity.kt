@@ -46,6 +46,7 @@ import com.playmap.sdk.shape.PlayMapPolyLine
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mapsdk.MapSDK
 import kr.co.telecons.mapsdk.model.LatLon
+import kr.co.telecons.mapsdk.model.TMAPAddressInfo
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFareModel
 import kr.co.telecons.mzwtaxifarelib.beans.ExpectedFareType
@@ -215,19 +216,20 @@ class ScenarioActivity : AppCompatActivity(),
     override fun onStart() {
         super.onStart()
         Log.d("Sample_App_User", "onStart()")
-
+        MapSDK.getInstance().onStart()
         FusedLocationProvider.getInstance(this@ScenarioActivity).startLocationUpdates(this@ScenarioActivity)
     }
 
     override fun onPause() {
         super.onPause()
         Log.d("Sample_App_User", "onPause()")
-
+        MapSDK.getInstance().onPause()
         FusedLocationProvider.getInstance(this@ScenarioActivity).stopLocationUpdates()
     }
 
     override fun onStop() {
         super.onStop()
+        MapSDK.getInstance().onStop()
         Log.d("Sample_App_User", "onStop()")
     }
 
@@ -235,6 +237,7 @@ class ScenarioActivity : AppCompatActivity(),
         super.onDestroy()
         FusedLocationProvider.getInstance(this).removeLocationUpdateListener()
         Log.d("Sample_App_User", "onDestroy()")
+        MapSDK.getInstance().onDestroy()
 //        MapSDK.getInstance().onDestroy()
 //        MzwTaxiFare.getInstance().onDestroy()
         playMapView = null
@@ -269,11 +272,23 @@ class ScenarioActivity : AppCompatActivity(),
         MapSDK.getInstance().setOnMarkerClickListener(this)
     }
 
+    fun getNowLocation(): Location {
+        val location = Location("").apply {
+            playMapView?.locationPoint?.let {
+                latitude = it.latitude
+                longitude = it.longitude
+            }
+        }
+        return location
+    }
+
     @SuppressLint("NewApi")
     private fun initWidgets() {
         viewType.isStart {
             binding.btnMoveToCurrentLocation.setOnClickListener {
                 Log.d("Sample_App_User", "locationPoint= ${playMapView?.locationPoint}")
+
+
                 playMapView?.locationPoint?.let {
                     startLocationStrPrefix = "현위치:"
                     playMapView?.setMapCenterPoint(PlayMapPoint(it.latitude, it.longitude), 18, 200)
@@ -829,40 +844,7 @@ class ScenarioActivity : AppCompatActivity(),
      */
     override fun onDisableScrollWithZoomLevelEvent(zoom: Float, centerPoint: PlayMapPoint) {
         Log.d("Sample_App_User", "onDisableScrollWithZoomLevelEvent()")
-
-        //36.48190423120082
-        //
-
-        MapSDK.getInstance().reverseGeocoding(
-            lat = "36.48190423120082",
-            lon = "127.27356755674562",
-            addressType = "A00"
-        ) { response ->
-            response?.let {
-                val label = it.reverseLabel
-                if(!it.reverseLabel.isNullOrEmpty()) {
-                    label?.get(0)?.poiInfo?.let {
-                        runOnUiThread {
-                            viewType.isStart {
-                                binding.tvStart.text = startLocationStrPrefix + "${it.name}"
-                            }
-                            viewType.isDest {
-                                binding.tvDestPoiName.text = it.name
-                            }
-                        }
-                    }
-                }
-                viewType.isDest {
-                    val addressInfo = it.addressInfo
-                    if(addressInfo != null) {
-                        runOnUiThread {
-                            binding.tvDestPoiAddress.text = addressInfo.fullAddress ?: ""
-                        }
-                    }
-                }
-            }
-        }
-
+        getAddressFromReverseGeocoding(centerPoint.latitude.toString(), centerPoint.longitude.toString(), "A03")
         viewType.isStart {
             findNearestRoads(centerPoint)
         }
@@ -1048,5 +1030,104 @@ class ScenarioActivity : AppCompatActivity(),
 
             MapSDK.getInstance().addMarkerItem(id+"_replace", endMarker)*/
         }
+    }
+
+    private fun getAddressFromReverseGeocoding(lat: String, lon: String, type: String) {
+        // A01 : 지번
+        MapSDK.getInstance().reverseGeocoding(
+            lat = lat,
+            lon = lon,
+            addressType = type
+        ) { response ->
+            response?.apply {
+                createAddressFormat(addressInfo, callback = { isAddress, address ->
+                    if (isAddress) {
+                        Log.d("telecons", "$type : $address")
+                    } else {
+                        // 지번 주소 설정 후 다시 조회
+                        if(type == "A03")
+                            getAddressFromReverseGeocoding(lat, lon, "A01")
+                        if(type == "A01")
+                            getAddressFromReverseGeocoding(lat, lon, "A00")
+                        if(type == "A00")
+                            getAddressFromReverseGeocoding(lat, lon, "A10")
+                    }
+                })
+            }
+        }
+    }
+
+    private fun createAddressFormat(tMAPAddressInfo: TMAPAddressInfo?, callback: (Boolean, String?) -> Unit) {
+        var addressFull = ""
+        tMAPAddressInfo?.let {
+            // 도로명 주소가 있음.
+            if(it.isRoadAddressKey) {
+                // 도로명 주소 표기 법 : (시도+시군구+(읍/면)+도로명 + 건물번호)
+                addressFull += it.cityDo
+                if (it.guGun?.isNotEmpty() == true) {
+                    addressFull += " ${it.guGun}"
+                }
+                if (it.eupMyun?.isNotEmpty() == true) {
+                    addressFull += " ${it.eupMyun}"
+                }
+                if (it.roadName?.isNotEmpty() == true) {
+                    addressFull += " ${it.roadName}"
+                }
+
+                if (it.buildingIndex?.isNotEmpty() == true) {
+                    addressFull += " ${it.buildingIndex}"
+                }
+                callback(true, addressFull)
+            } else {
+                // 지번 주소가 있음.
+                if (it.isAddressKey) {
+                    // 지번 주소 표기 법 : (시도+시군구+읍면동+(리) + 지번)
+                    addressFull += it.cityDo
+                    if (it.guGun?.isNotEmpty() == true) {
+                        addressFull += " ${it.guGun}"
+                    }
+
+                    filterHangjungdongFromAdminDong(it.adminDong)?.run {
+                        addressFull += " $this"
+                    }
+
+                    if (it.eupMyun?.isNotEmpty() == true) {
+                        addressFull += " ${it.eupMyun}"
+                    }
+
+                    if (it.ri?.isNotEmpty() == true) {
+                        addressFull += " ${it.ri}"
+                    }
+
+                    if (it.bunji?.isNotEmpty() == true) {
+                        addressFull += " ${it.bunji}"
+                    }
+                    callback(true, addressFull)
+                } else {
+                    callback(false, null)
+                }
+            }
+        } ?: run {
+            callback(false, null)
+        }
+    }
+    /**
+     * 읍면동 데이터 중 법정동(행정동) 처리되어 있는 주소의 행정동 주소를 제거한다.
+     */
+    private fun filterHangjungdongFromAdminDong(adminDong: String?): String? {
+        return adminDong?.run {
+            if (this.split("(").size > 1) {
+                this.split("(")[0]
+            } else {
+                this
+            }
+        } ?: run {
+            null
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        MapSDK.getInstance().onResume()
     }
 }
