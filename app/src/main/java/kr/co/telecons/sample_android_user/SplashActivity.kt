@@ -23,13 +23,16 @@ class SplashActivity: AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.activity_splash)
-
+        Log.d("hsn", "SplashActivity OnCreate")
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
             || ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            Log.d("hsn", "SplashActivity makeRequest")
             makeRequest()
         }else if(ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            Log.d("hsn", "SplashActivity makeSensitivePermissionRequest")
             makeSensitivePermissionRequest()
         } else {
+            Log.d("hsn", "SplashActivity initializeUserSdk")
             initializeUserSdk()
         }
     }

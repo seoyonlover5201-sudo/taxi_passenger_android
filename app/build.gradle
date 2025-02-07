@@ -75,7 +75,9 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.3.0'
 
 
-    implementation ("com.playmap.sdk:playmap-release-1.0.8@aar")
+//    implementation ("com.playmap.sdk:playmap-release-1.0.8@aar")
+    // routo sdk
+    implementation ("com.routo.mapsdk.routosdk:routo-mapsdk:1.6.1")
     implementation ("com.facebook.soloader:soloader:0.10.5")
     implementation ("com.squareup.retrofit2:retrofit:2.9.0")
     implementation ("com.squareup.retrofit2:adapter-rxjava2:2.9.0")

@@ -18,6 +18,7 @@ import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.widget.ListView
@@ -28,23 +29,34 @@ import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import com.google.gson.Gson
+import com.google.gson.JsonParser
 import com.mapbox.geojson.Feature
 import com.mapbox.geojson.Point
-import com.mapbox.mapboxsdk.maps.OnMapReadyCallback
-import com.mapbox.mapboxsdk.style.expressions.Expression
-import com.mapbox.mapboxsdk.style.layers.Property
-import com.mapbox.mapboxsdk.style.layers.PropertyFactory
-import com.mapbox.mapboxsdk.style.layers.SymbolLayer
-import com.mapbox.mapboxsdk.style.sources.GeoJsonSource
-import com.playmap.sdk.PlayMapPoint
-import com.playmap.sdk.PlayMapView
-import com.playmap.sdk.shape.PlayMapCircle
-import com.playmap.sdk.shape.PlayMapMarker
-import com.playmap.sdk.shape.PlayMapPolyLine
+import com.mapbox.maps.R.string
+import com.mapbox.maps.extension.style.layers.addLayer
+import com.mapbox.maps.extension.style.layers.addLayerAbove
+import com.mapbox.maps.extension.style.layers.generated.LineLayer
+import com.mapbox.maps.extension.style.layers.generated.SymbolLayer
+import com.mapbox.maps.extension.style.layers.getLayer
+import com.mapbox.maps.extension.style.layers.properties.generated.IconRotationAlignment
+import com.mapbox.maps.extension.style.projection.generated.getProjection
+import com.mapbox.maps.extension.style.sources.addSource
+import com.mapbox.maps.extension.style.sources.generated.GeoJsonSource
+import com.routo.mapsdk.extension.RoutoMapUtil
+import com.routo.mapsdk.extension.RoutoUtils
+import com.routo.mapsdk.network.RoutoRestApi
 import kr.co.telecons.exception.SearchError
+import kr.co.telecons.mapsdk.MapComponents.MzwMapCircle
+import kr.co.telecons.mapsdk.MapComponents.MzwMapMarker
+import kr.co.telecons.mapsdk.MapComponents.MzwMapPoint
+import kr.co.telecons.mapsdk.MapComponents.MzwMapPolyLine
+import kr.co.telecons.mapsdk.MapComponents.MzwMapPolygon
+import kr.co.telecons.mapsdk.MapComponents.MzwMapView
 import kr.co.telecons.mapsdk.MapSDK
+import kr.co.telecons.mapsdk.isClickable
 import kr.co.telecons.mapsdk.model.LatLon
 import kr.co.telecons.mapsdk.model.TMAPAddressInfo
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
@@ -54,17 +66,29 @@ import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
 import kr.co.telecons.sample_android_user.databinding.ActivityScenarioBinding
 import kr.co.telecons.sample_android_user.fused.FusedLocationProvider
 import kr.co.telecons.sample_android_user.listener.OnLocationUpdateListener
+import org.json.JSONObject
 import java.text.DecimalFormat
 import kotlin.properties.Delegates
 import kotlin.random.Random
 
+
+//class ScenarioActivity : AppCompatActivity(),
+//    OnSearchRouteListener,
+//    MapSDK.OnEnableScrollWithZoomLevelCallback,
+//    MapSDK.OnDisableScrollWithZoomLevelCallback,
+//    MapSDK.OnPlayMapInitListener,
+//    MapSDK.OnZoomLevelChangeListener,
+//    MapSDK.OnMarkerClickListener,
+//    OnLocationUpdateListener {
 class ScenarioActivity : AppCompatActivity(),
     OnSearchRouteListener,
     MapSDK.OnEnableScrollWithZoomLevelCallback,
     MapSDK.OnDisableScrollWithZoomLevelCallback,
-    MapSDK.OnPlayMapInitListener,
+//    MapSDK.OnPlayMapInitListener,
+    MapSDK.OnInfoWindowClickListener,
     MapSDK.OnZoomLevelChangeListener,
     MapSDK.OnMarkerClickListener,
+    MapSDK.OnCustomLayerClickListener,
     OnLocationUpdateListener {
     companion object {
         const val TELECONS_LATITUDE = 37.479085
@@ -82,14 +106,17 @@ class ScenarioActivity : AppCompatActivity(),
         const val EXTRA_START_POI_LONGITUDE = "startPoiLon"
         const val EXTRA_VIEW_TYPE = "viewType"
     }
-
+    var metaDataURL: JSONObject? = null
+    var mapInitUrl: String? = null
     private lateinit var binding: ActivityScenarioBinding
-    private var playMapView: PlayMapView? = null
+
+    //    private var playMapView: PlayMapView? = null
+    private var mzwMapView: MzwMapView? = null
     private var startLocationStrPrefix = ""
     private var exitTime = 0L
 
-    private var viewType : ViewType by Delegates.observable(ViewType.StartPosition) { _, _, newValue ->
-        when(newValue) {
+    private var viewType: ViewType by Delegates.observable(ViewType.StartPosition) { _, _, newValue ->
+        when (newValue) {
             ViewType.StartPosition -> {
                 runOnUiThread {
                     binding.layoutBackBtn.visibility = View.GONE
@@ -103,6 +130,7 @@ class ScenarioActivity : AppCompatActivity(),
                     MapSDK.getInstance().setIconVisibility(true)
                 }
             }
+
             ViewType.DestPosition -> {
                 binding.layoutStartMarker.visibility = View.GONE
                 binding.layoutStartViewTypeBottom.visibility = View.GONE
@@ -114,7 +142,9 @@ class ScenarioActivity : AppCompatActivity(),
                 binding.layoutMapEvent.visibility = View.GONE
 
                 MapSDK.getInstance().setIconVisibility(true)
+                Log.d("hsn", "layoutBackBtn visible")
             }
+
             ViewType.SearchRoute -> {
                 binding.layoutStartMarker.visibility = View.GONE
                 binding.layoutStartViewTypeBottom.visibility = View.GONE
@@ -126,6 +156,7 @@ class ScenarioActivity : AppCompatActivity(),
 
                 MapSDK.getInstance().setIconVisibility(false)
             }
+
             else -> {}
         }
     }
@@ -156,6 +187,7 @@ class ScenarioActivity : AppCompatActivity(),
                     }
                 }
                 viewType.isDest {
+                    Log.d("hsn", "btnBack.performClick()")
                     binding.btnBack.performClick()
                 }
                 viewType.isSearchRoute {
@@ -166,7 +198,7 @@ class ScenarioActivity : AppCompatActivity(),
         })
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             window.statusBarColor = Color.WHITE
         }
 
@@ -177,9 +209,9 @@ class ScenarioActivity : AppCompatActivity(),
         super.onNewIntent(intent)
         setIntent(intent)
 
-        if(intent != null) {
+        if (intent != null) {
             val viewTypeExtra = intent.getStringExtra(EXTRA_VIEW_TYPE)
-            if(viewTypeExtra != null) {
+            if (viewTypeExtra != null) {
                 viewType = ViewType.valueOf(viewTypeExtra)
             }
             Log.d("Sample_App_User", "onNewIntent()")
@@ -188,7 +220,7 @@ class ScenarioActivity : AppCompatActivity(),
                 MapSDK.getInstance().removeMarkerItem(MARKER_ID_START_POINT)
                 MapSDK.getInstance().removeMarkerItem(MARKER_ID_END_POINT)
 
-                playMapView?.onStart()
+                mzwMapView?.onStart()
             }
             viewType.isDest {
                 val poiModel = Gson().fromJson(intent.getStringExtra(SearchActivity.EXTRA_KEY_POI_MODEL), PoiModel::class.java)
@@ -197,15 +229,16 @@ class ScenarioActivity : AppCompatActivity(),
                 binding.tvDestPoiName.text = poiModel.name
                 binding.tvDestPoiAddress.text = poiModel.address
 
+                Log.d("hsn", "isDest removeAllPlayMapPolyLine")
                 MapSDK.getInstance().removeAllMarkerItem()
-                MapSDK.getInstance().removeAllPlayMapPolyLine()
+                MapSDK.getInstance().removeAllMzwMapPolyLine()
 
-                playMapView?.onStart()
+                mzwMapView?.onStart()
             }
             viewType.isSearchRoute {
                 Log.d("Sample_App_User", "onNewIntent() isSearchRoute")
-                val start = PlayMapPoint(intent.getDoubleExtra(EXTRA_START_POI_LATITUDE, 0.0), intent.getDoubleExtra(EXTRA_START_POI_LONGITUDE, 0.0))
-                val dest = playMapView?.mapCenterPoint!!
+                val start = MzwMapPoint(intent.getDoubleExtra(EXTRA_START_POI_LATITUDE, 0.0), intent.getDoubleExtra(EXTRA_START_POI_LONGITUDE, 0.0))
+                val dest = mzwMapView?.mapCenterPoint!!
                 searchRouteByOptions(startLon = start.longitude, startLat = start.latitude, destLon = dest.longitude, destLat = dest.latitude)
             }
         }
@@ -240,19 +273,21 @@ class ScenarioActivity : AppCompatActivity(),
         MapSDK.getInstance().onDestroy()
 //        MapSDK.getInstance().onDestroy()
 //        MzwTaxiFare.getInstance().onDestroy()
-        playMapView = null
+        mzwMapView = null
     }
 
     private fun initMapView() {
-        playMapView = MapSDK.getInstance().playMapView(this)
+        mzwMapView = MapSDK.getInstance().mzwMapView(this)
+        Log.d("hsn", "mzwMapView: ${mzwMapView}")
         val zoomLevel = 16
-        playMapView?.apply {
-            MapSDK.getInstance().setOnMapInitalizeListener(this@ScenarioActivity)
-            MapSDK.getInstance().onCreate(this, null) { isSuccess ->
-                if(isSuccess) {
+        mzwMapView?.apply {
+//            MapSDK.getInstance().setOnMapInitalizeListener(this@ScenarioActivity)
+            MapSDK.getInstance().onCreate(this, this.context) { isSuccess ->
+                Log.d("hsn", "isSuccess: $isSuccess")
+                if (isSuccess) {
                     runOnUiThread {
-                        initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, zoomLevel)
-                        binding.layoutMap.addView(playMapView)
+//                        initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, zoomLevel)
+                        binding.layoutMap.addView(mzwMapView)
                     }
 
                     registerListeners()
@@ -282,25 +317,108 @@ class ScenarioActivity : AppCompatActivity(),
         return location
     }
 
+=======
+    // SDK 이동 필요.
+    public fun initialize(completion: () -> (Unit)) {
+
+        RoutoRestApi().initMetaDataURL {
+            Log.d("hsn", "metaDataURL: ${it}")
+            try {
+                metaDataURL = JSONObject(it)
+                completion()
+            } catch(e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+    // SDK 이동 필요.
+    public fun setMapType() {
+
+        val mapInitString = mzwMapView?.context?.getString(string.map_init_url_image) ?: ""
+        val mapString = mapInitString
+            .replaceFirst("%s", "rasterSource")
+            .replaceFirst("%s", "tileURL1")
+            .replaceFirst("%s", "vectorSource")
+            .replaceFirst("%s", "tileURL2")
+        val jsonData = JsonParser.parseString(mapString).asJsonObject
+        val sources = jsonData["sources"].asJsonObject
+
+        var basicUrl: String = ""
+
+        try {
+            val tempArray: Array<Any?> = arrayOfNulls(2)
+            // get imageTileUrl
+            try {
+                val theme = this.metaDataURL?.getJSONArray("theme")
+                val themeObject = theme?.toJSONObject(theme)
+                themeObject?.keys()?.forEach {
+                    val tempObject = themeObject[it] as JSONObject
+                    if (tempObject.getString("theme") == "Roadmap_Image_Basic") {
+                        Log.d("hsn", "basic url: ${tempObject.getString("imageTileUrl")}")
+                        basicUrl = tempObject.getString("imageTileUrl")
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+
+            tempArray[0] = "imagelayer"
+            tempArray[1] = basicUrl
+            Log.d("hsn", "tempArray: ${tempArray.first()}, ${tempArray.last()}")
+            Log.d("hsn", "url: ${mapString}, urlArray: ${tempArray}")
+            // convert format xml data
+            try {
+                Log.d("hsn", "jsonData: ${jsonData}, sources: ${sources}")
+                var newMapString = ""
+                jsonData.entrySet().forEach {
+                    Log.d("hsn", "jsonData entrySet, ${it}, key: ${it.key}, value: ${it.value}")
+                    Log.d("hsn", "it.value.asJsonObject.get(\"vectorSource\"): ${it.value.asJsonObject.get("vectorSource")}")
+                    if (it.value.asJsonObject.get("vectorSource") != null) {
+                        it.value.asJsonObject.remove("vectorSource")
+                    }
+                    Log.d("hsn", "it: ${it}")
+                    val newString = it.value.toString()
+                        .replaceFirst("rasterSource", "%s")
+                        .replaceFirst("tileURL1", "%s")
+                    Log.d("hsn", "newString: ${newString}")
+                    newMapString = newString
+                }
+
+                Log.d("hsn", "newMapString: ${newMapString}")
+                val tempString: String = String.format(newMapString, *tempArray)
+                Log.d("hsn", "tempString: ${tempString}")
+                this.mapInitUrl = tempString
+                Log.d("hsn", "mapInitUrl: ${mapInitUrl}")
+            } catch(e: Exception) {
+                e.printStackTrace()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+
+
+>>>>>>> Stashed changes
     @SuppressLint("NewApi")
     private fun initWidgets() {
         viewType.isStart {
             binding.btnMoveToCurrentLocation.setOnClickListener {
-                Log.d("Sample_App_User", "locationPoint= ${playMapView?.locationPoint}")
+                Log.d("Sample_App_User", "locationPoint= ${mzwMapView?.locationPoint}")
 
 
-                playMapView?.locationPoint?.let {
+                mzwMapView?.locationPoint?.let {
                     startLocationStrPrefix = "현위치:"
-                    playMapView?.setMapCenterPoint(PlayMapPoint(it.latitude, it.longitude), 18, 200)
+                    mzwMapView?.setMapCenterPoint(MzwMapPoint(it.latitude, it.longitude), 18, 200)
                 }
             }
 
             binding.layoutDest.setOnClickListener {
-                if(binding.tvStart.text.isNotEmpty()) {
+                if (binding.tvStart.text.isNotEmpty()) {
                     Intent(this, SearchActivity::class.java).apply {
                         putExtra(EXTRA_START_POI_NAME, binding.tvStart.text)
-                        putExtra(EXTRA_START_POI_LATITUDE, playMapView?.mapCenterLatitude)
-                        putExtra(EXTRA_START_POI_LONGITUDE, playMapView?.mapCenterLongitude)
+                        putExtra(EXTRA_START_POI_LATITUDE, mzwMapView?.mapCenterLatitude)
+                        putExtra(EXTRA_START_POI_LONGITUDE, mzwMapView?.mapCenterLongitude)
                         startActivity(this)
                         overridePendingTransition(R.anim.enter, R.anim.exit)
                     }
@@ -310,12 +428,13 @@ class ScenarioActivity : AppCompatActivity(),
 
         viewType.isDest {
             binding.btnBack.setOnClickListener {
+                Log.d("hsn", "back")
                 startActivity(Intent(this, SearchActivity::class.java))
                 overridePendingTransition(R.anim.right_to_left, R.anim.left_to_right)
             }
             binding.btnMoveToCurrentLocation2.setOnClickListener {
-                playMapView?.locationPoint?.let {
-                    playMapView?.setMapCenterPoint(it, 16, 200)
+                mzwMapView?.locationPoint?.let {
+                    mzwMapView?.setMapCenterPoint(it, 16, 200)
                 }
             }
             binding.btnSelectDest.setOnClickListener {
@@ -345,30 +464,209 @@ class ScenarioActivity : AppCompatActivity(),
             listView.setOnItemClickListener { _, _, position, _ ->
                 when (dialogList[position]["text"]) {
                     "마커 추가" -> {
-                        val marker = PlayMapMarker()
+                        val marker = MzwMapMarker()
                         val (randLat, randLng) = getRandomLatLngInBounds(
                             southWestLat = 37.480161,
                             southWestLng = 126.883439,
                             northEastLat = 37.480263,
                             northEastLng = 126.883503
                         )
-                        marker.mapPoint = PlayMapPoint(randLat, randLng)
-                        val size = playMapView?.markeritems?.size ?: 0//MapSDK.customMarkerItems?.size ?: 0
-                        marker.zIndex = size + 1
-                        val id = when(size % 3) {
+                        marker.mapPoint = MzwMapPoint(randLat, randLng)
+
+                        val size =
+                            mzwMapView?.markeritems?.size ?: 0//MapSDK.customMarkerItems?.size ?: 0
+
+//                        marker.zIndex = size + 1
+
+                        Log.d("hsn", "addMarker, zIndex: ${marker.zIndex}")
+                        val id = when (size % 3) {
                             0 -> {
                                 "red_$size"
                             }
+
                             1 -> {
                                 "green_$size"
                             }
+
                             2 -> {
                                 "blue_$size"
                             }
+
                             else -> {
                                 "red_$size"
                             }
                         }
+                        Log.d("hsn", "marker id: ${id}")
+                        val startIcon = if(id.contains("red")) {
+                            marker.zIndex = 2
+                            getBitmapDrawableFromVectorDrawable(this@ScenarioActivity, R.drawable.baseline_location_on_43_red).bitmap
+                        } else if(id.contains("blue")) {
+                            marker.zIndex = 3
+                            getBitmapDrawableFromVectorDrawable(this@ScenarioActivity, R.drawable.baseline_location_on_43_blue).bitmap
+                        } else {
+                            marker.zIndex = 1
+                            getBitmapDrawableFromVectorDrawable(this@ScenarioActivity, R.drawable.baseline_location_on_43_green).bitmap
+                        }
+
+                        marker.icon = startIcon
+                        marker.position = "bottom"
+
+                        // canShowCallout Toggle 확인
+//                        marker.autoCalloutVisible = true
+//                        marker.canShowCallout = true
+//                        MapSDK.getInstance().setOnInfoWindowClickListener(this)
+//                        marker.autoCalloutVisible = true
+//                        marker.calloutArrowVisible = false
+//                        marker.calloutLeftButtonImage = getBitmapDrawableFromVectorDrawable(this@ScenarioActivity, R.drawable.baseline_location_on_43_green).bitmap
+//                        marker.calloutRightButtonImage = getBitmapDrawableFromVectorDrawable(this@ScenarioActivity, R.drawable.baseline_location_on_43_blue).bitmap
+                        MapSDK.getInstance().addMarkerItem("marker_${id}", marker)
+                    }
+
+                    "마커 삭제" -> {
+                    }
+
+                    "커스텀 마커 추가" -> {
+                        val markerItem2 = RippleMarkerSample(this)
+                        val bitmap = (AppCompatResources.getDrawable(this, R.drawable.ico_end_ny) as BitmapDrawable).bitmap
+                        markerItem2.setIcon(bitmap)
+                        markerItem2.setMzwMapPoint(mzwMapView?.mapCenterPoint!!)
+//                        markerItem2.setPlayMapPoint(playMapView!!.mapCenterPoint)
+
+                        MapSDK.getInstance().addMarkerItem2("marker_item_2", markerItem2)
+                    }
+
+                    "커스텀 마커 삭제" -> {
+                        MapSDK.getInstance().removeMarkerItem2("marker_item_2")
+                    }
+
+                    "커스텀 폴리라인 추가" -> {
+
+                    }
+
+                    "커스텀 폴리라인 제거" -> {
+                        MapSDK.getInstance().removeMzwMapPolyLine("route_OPTIMUM")
+                        MapSDK.getInstance().removeMzwMapPolyLine("route_SHORTEST_DISTANCE")
+                        MapSDK.getInstance().removeMzwMapPolyLine("route_MINTIME")
+                    }
+
+                    "모든 마커 삭제" -> {
+                        MapSDK.getInstance().removeAllMarkerItem()
+                    }
+
+                    "모든 폴리라인 삭제" -> {
+                        MapSDK.getInstance().removeAllMzwMapPolyLine()
+                    }
+
+                    "MzwMapMarker 가져오기" -> {
+                        val marker = MapSDK.getInstance().getMarkerItem("marker_blue_2")
+                        runOnUiThread {
+                            if (marker != null) {
+                                Log.d("Sample_App_User", "마커 ID: ${marker.id}")
+//                                marker.markerZindex = 10
+                                marker.zIndex = 10
+                            } else {
+                                Log.d("Sample_App_User", "마커 ID: null")
+                                binding.tvEventMsg.text = "`marker_red_3`에 해당하는 마커가 없습니다."
+                            }
+                        }
+                    }
+
+                    "MzwMapMarker2 가져오기" -> {
+                        val marker2 = MapSDK.getInstance().getMarkerItem2("marker_item_2")
+                        runOnUiThread {
+                            if (marker2 != null) {
+                                Log.d("Sample_App_User", "마커2 ID: ${marker2.getMarkerId()}")
+                                binding.tvEventMsg.text = "마커2 ID: ${marker2.getMarkerId()}"
+                            } else {
+                                Log.d("Sample_App_User", "마커2 ID: null")
+                                binding.tvEventMsg.text = "`marker_item_2`에 해당하는 마커가 없습니다."
+                            }
+                        }
+                    }
+
+                    "폴리곤 추가" -> {
+                        val polygon = MzwMapPolygon()
+                        val (randLat, randLng) = getRandomLatLngInBounds(
+                            southWestLat = 37.480161,
+                            southWestLng = 126.883439,
+                            northEastLat = 37.480263,
+                            northEastLng = 126.883503
+                        )
+
+                        val points = arrayOf(
+                            MzwMapPoint(randLat - 0.001, randLng - 0.001),
+                            MzwMapPoint(randLat + 0.001, randLng - 0.0005),
+                            MzwMapPoint(randLat, randLng),
+                            MzwMapPoint(randLat + 0.001, randLng + 0.0005),
+                            MzwMapPoint(randLat - 0.001, randLng - 0.001),
+                        )
+
+                        points.forEach {
+                            polygon.addPolygonPoint(it)
+                        }
+                        polygon.id = "polygon_test"
+                        polygon.areaColor = Color.RED
+                        polygon.lineColor = Color.BLUE
+                        polygon.polygonWidth = 3.0f
+                        polygon.lineAlpha = 0.5f
+                        polygon.areaAlpha = 0.5f
+
+                        MapSDK.getInstance().addPolygon(polygon.id, polygon)
+                        Log.d("hsn", "polygon: ${polygon.width}")
+                    }
+
+                    "폴리곤 제거" -> {
+                        MapSDK.getInstance().removePolygon("polygon_test")
+                    }
+
+                    "모든 폴리곤 제거" -> {
+                        MapSDK.getInstance().removeAllPolygon()
+                    }
+
+                    "써클 추가" -> {
+                        addCirclesTest()
+                    }
+
+                    "모든 써클 제거" -> {
+                        MapSDK.getInstance().removeAllCircle()
+                    }
+
+                    "콜 아웃 마커 추가" -> {
+                        MapSDK.getInstance().removeAllCircle()
+                    }
+
+                    "콜아웃 마커 추가" -> {
+                        val marker = MzwMapMarker()
+                        val (randLat, randLng) = getRandomLatLngInBounds(
+                            southWestLat = 37.480161,
+                            southWestLng = 126.883439,
+                            northEastLat = 37.480263,
+                            northEastLng = 126.883503
+                        )
+                        marker.mapPoint = MzwMapPoint(randLat, randLng)
+
+                        val size =
+                            mzwMapView?.markeritems?.size ?: 0//MapSDK.customMarkerItems?.size ?: 0
+                        marker.zIndex = size + 1
+
+                        val id = when (size % 3) {
+                            0 -> {
+                                "red_$size"
+                            }
+
+                            1 -> {
+                                "green_$size"
+                            }
+
+                            2 -> {
+                                "blue_$size"
+                            }
+
+                            else -> {
+                                "red_$size"
+                            }
+                        }
+                        Log.d("hsn", "marker id: ${id}")
                         val startIcon = if(id.contains("red")) {
                             getBitmapDrawableFromVectorDrawable(this@ScenarioActivity, R.drawable.baseline_location_on_43_red).bitmap
                         } else if(id.contains("blue")) {
@@ -380,62 +678,60 @@ class ScenarioActivity : AppCompatActivity(),
                         marker.icon = startIcon
                         marker.position = "bottom"
 
+                        marker.autoCalloutVisible = true
+                        marker.canShowCallout = true
+                        MapSDK.getInstance().setOnInfoWindowClickListener(this)
+
                         MapSDK.getInstance().addMarkerItem("marker_${id}", marker)
                     }
-                    "마커 삭제" -> {
-                    }
-                    "커스텀 마커 추가" -> {
-                        val markerItem2 = RippleMarkerSample(this)
-                        val bitmap = (AppCompatResources.getDrawable(this, R.drawable.ico_end_ny) as BitmapDrawable).bitmap
-                        markerItem2.setIcon(bitmap)
-                        markerItem2.setPlayMapPoint(playMapView!!.mapCenterPoint)
 
-                        MapSDK.getInstance().addMarkerItem2("marker_item_2", markerItem2)
-                    }
-                    "커스텀 마커 삭제" -> {
-
-                    }
-                    "커스텀 폴리라인 추가" -> {
-
-                    }
-                    "커스텀 폴리라인 제거" -> {
-
-                    }
-                    "모든 마커 삭제" -> {
+                    "콜아웃 마커 제거" -> {
                         MapSDK.getInstance().removeAllMarkerItem()
                     }
-                    "모든 폴리라인 삭제" -> {
-                        MapSDK.getInstance().removeAllPlayMapPolyLine()
+
+                    "커스텀 레이어(뷰) 추가" -> {
+                        val (randLat, randLng) = getRandomLatLngInBounds(
+                            southWestLat = 37.480161,
+                            southWestLng = 126.883439,
+                            northEastLat = 37.480263,
+                            northEastLng = 126.883503
+                        )
+                        val mapPoint = MzwMapPoint(randLat, randLng)
+                        this.drawCustomLayerTest(mapPoint)
                     }
-                    "PlayMapMarker 가져오기" -> {
-                        val marker = MapSDK.getInstance().getMarkerItem("marker_blue_2")
-                        runOnUiThread {
-                            if(marker != null) {
-                                Log.d("Sample_App_User", "마커 ID: ${marker.id}")
-                                marker.markerZindex = 10
-                            } else {
-                                Log.d("Sample_App_User", "마커 ID: null")
-                                binding.tvEventMsg.text = "`marker_red_3`에 해당하는 마커가 없습니다."
-                            }
-                        }
-                    }
-                    "PlayMapMarker2 가져오기" -> {
-                        val marker2 = MapSDK.getInstance().getMarkerItem2("marker_item_2")
-                        runOnUiThread {
-                            if(marker2 != null) {
-                                Log.d("Sample_App_User", "마커2 ID: ${marker2.getMarkerId()}")
-                                binding.tvEventMsg.text = "마커2 ID: ${marker2.getMarkerId()}"
-                            } else {
-                                Log.d("Sample_App_User", "마커2 ID: null")
-                                binding.tvEventMsg.text = "`marker_item_2`에 해당하는 마커가 없습니다."
-                            }
-                        }
+
+                    "커스텀 레이어(뷰) 제거" -> {
+                        MapSDK.getInstance().removeAllCustomLayer()
                     }
                 }
                 dialog.dismiss()
             }
             dialog.window!!.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             dialog.show()
+        }
+    }
+
+    fun drawCustomLayerTest(mzwMapPoint: MzwMapPoint) {
+        mzwMapView?.apply {
+            MapSDK.getInstance().setonCustomLayerClickListener(this@ScenarioActivity)
+            //remove bton layer
+            this.removeCustomLayer("test_layer_1")
+            this.removeCustomLayer("test_layer_2")
+            val inflater = this@ScenarioActivity.getSystemService(LAYOUT_INFLATER_SERVICE)
+
+            //left layout
+            val btnLayoutL = View.inflate(this@ScenarioActivity, kr.co.telecons.mzwtaxifarelib.R.layout.callout_popup, null)
+            val bitmapL: Bitmap = this.generateBitmap(btnLayoutL)
+            val offsetL = arrayOf(-50f, -8f)
+
+            //right layout
+            val btnLayoutR = View.inflate(this@ScenarioActivity, kr.co.telecons.mzwtaxifarelib.R.layout.callout_popup, null)
+            val bitmapR: Bitmap = this.generateBitmap(btnLayoutR)
+            val offsetR = arrayOf(50f, -8f)
+
+            //add bton layer
+            this.addCustomLayer("test_layer_1", bitmapL, mzwMapPoint, offsetL)
+            this.addCustomLayer("test_layer_2", bitmapR, mzwMapPoint, offsetR)
         }
     }
 
@@ -481,13 +777,13 @@ class ScenarioActivity : AppCompatActivity(),
      * centerPoint와 가까운 링크에 해당하는 좌표를 찾아
      * 택시 아이콘 마커와 폴리라인 생성
      */
-    private fun findNearestRoads(centerPoint: PlayMapPoint) {
+    private fun findNearestRoads(centerPoint: MzwMapPoint) {
         viewType.isStart {
             MapSDK.getInstance().findNearestRoads(LatLon(centerPoint.latitude, centerPoint.longitude)) { nearestRoadPoint ->
 
                 nearestRoadPoint?.run {
                     if (this.isRoadPassable) {
-                        val carPoint = PlayMapPoint(this.lat, this.lon)
+                        val carPoint = MzwMapPoint(this.lat, this.lon)
 
                         drawNearestRoadInstance(carPoint, this.angle.toFloat())
                     } else {
@@ -504,7 +800,7 @@ class ScenarioActivity : AppCompatActivity(),
      */
     private fun clearNearestRoadInstance() {
         Log.d("Sample_App_User", "clearNearestRoadInstance()")
-        MapSDK.getInstance().removeAllPlayMapPolyLine()
+        MapSDK.getInstance().removeAllMzwMapPolyLine()
         MapSDK.getInstance().removeAllMarkerItem()
 //        playMapView?.apply {
 //            if(markeritems.containsKey(MARKER_ID_CAR)) {
@@ -519,15 +815,15 @@ class ScenarioActivity : AppCompatActivity(),
      * point에 angle만큼의 rotate가 적용된 택시 아이콘 마커를 추가하고,
      * mapView의 centerPoint에서 point까지 폴리라인을 생성
      */
-    private fun drawNearestRoadInstance(point: PlayMapPoint, angle: Float) {
+    private fun drawNearestRoadInstance(point: MzwMapPoint, angle: Float) {
         viewType.isStart {
-            PlayMapMarker().apply {
+            MzwMapMarker().apply {
                 binding.layoutStartMarker.visibility = View.VISIBLE
 
                 Log.d("Sample_App_User", "drawNearestRoadInstance() marker point= ${point.latitude}, ${point.longitude}, angle= $angle")
                 val bitmap = (AppCompatResources.getDrawable(this@ScenarioActivity, R.drawable.car) as BitmapDrawable).bitmap
                 val matrix = Matrix()
-                val bearing = playMapView?.mapboxMap?.cameraPosition?.bearing?.toFloat() ?: 0f
+                val bearing = mzwMapView?.mapboxMap?.cameraState?.bearing?.toFloat() ?: 0f
 
                 matrix.postRotate(angle - bearing)
                 val carBitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
@@ -537,18 +833,19 @@ class ScenarioActivity : AppCompatActivity(),
                 this.canShowCallout = false
                 this.position = "bottom"
                 this.mapPoint = point
+
                 val displayMetrics: DisplayMetrics = binding.root.context.resources.displayMetrics
                 this.iconOffset = arrayOf(0f, (bitmap.height / displayMetrics.density) / 2.toFloat())
 
                 Log.d("Sample_App_User", "drawNearestRoadInstance() icon Yoffset ${(bitmap.height / displayMetrics.density) / 2} , ${(carBitmap.height / displayMetrics.density)}")
 
-                val nearestRoadPolyLine = PlayMapPolyLine()
+                val nearestRoadPolyLine = MzwMapPolyLine()
                 nearestRoadPolyLine.id = POLYLINE_ID_NEAREST_ROAD
                 nearestRoadPolyLine.lineColor = Color.BLACK
                 nearestRoadPolyLine.lineWidth = 2f
                 nearestRoadPolyLine.outLineColor = Color.TRANSPARENT
                 nearestRoadPolyLine.pathEffect = arrayOf(2f, 3f)
-                nearestRoadPolyLine.addLinePoint(PlayMapPoint(playMapView?.mapCenterPoint!!.latitude, playMapView?.mapCenterPoint!!.longitude))
+                nearestRoadPolyLine.addLinePoint(MzwMapPoint(mzwMapView?.mapCenterPoint!!.latitude, mzwMapView?.mapCenterPoint!!.longitude))
                 nearestRoadPolyLine.addLinePoint(point)
 
                 nearestRoadPolyLine.linePoint.forEach {
@@ -562,27 +859,26 @@ class ScenarioActivity : AppCompatActivity(),
 
     // FIXME jjyang 상용 수준에 적합하면 SDK로 함수 이동 필요.
     fun addCirclesTest() {
-        val playMapCircle = PlayMapCircle()
-        playMapCircle.radius = 50f
-        playMapCircle.centerPoint = PlayMapPoint(TELECONS_LATITUDE, TELECONS_LONGITUDE)
-        playMapCircle.areaColor = Color.RED
-        playMapCircle.areaAlpha = 0.1f
-        playMapCircle.width = 5f
-        playMapCircle.id = "TOP"
+        val mzwMapCircle = MzwMapCircle()
+        mzwMapCircle.radius = 50f
+        mzwMapCircle.centerPoint = MzwMapPoint(TELECONS_LATITUDE, TELECONS_LONGITUDE)
+        mzwMapCircle.areaColor = Color.RED
+        mzwMapCircle.areaAlpha = 0.1f
+        mzwMapCircle.width = 5f
+        mzwMapCircle.id = "TOP"
         val gradient = intArrayOf(Color.RED, Color.BLUE, Color.BLACK)
 
-        
-        val playMapCircle2 = PlayMapCircle()
-        playMapCircle2.radius = 50f
-        playMapCircle2.centerPoint = PlayMapPoint(37.479330, 126.882677)
-        playMapCircle2.areaColor = Color.RED
-        playMapCircle2.areaAlpha = 0.1f
-        playMapCircle2.width = 5f
-        playMapCircle2.id = "BOTTOM"
+        val mzwMapCircle2 = MzwMapCircle()
+        mzwMapCircle2.radius = 50f
+        mzwMapCircle2.centerPoint = MzwMapPoint(37.479330, 126.882677)
+        mzwMapCircle2.areaColor = Color.RED
+        mzwMapCircle2.areaAlpha = 0.1f
+        mzwMapCircle2.width = 5f
+        mzwMapCircle2.id = "BOTTOM"
         val gradient2 = intArrayOf(Color.BLACK, Color.BLUE, Color.RED)
 
-        addCircle(playMapCircle.id, gradient, 6, playMapCircle)
-        addCircle(playMapCircle2.id, gradient2, 3, playMapCircle2)
+        MapSDK.getInstance().addCircie(mzwMapCircle.id, gradient, 6, mzwMapCircle)
+        MapSDK.getInstance().addCircie(mzwMapCircle2.id, gradient2, 3, mzwMapCircle2)
     }
 
     /**
@@ -590,10 +886,10 @@ class ScenarioActivity : AppCompatActivity(),
      * strokeColors를 반영한 Bitmap을 리턴
      */
     private fun createGradientStrokeBitmap(
-        playMapCircle: PlayMapCircle,
-        strokeColors: IntArray
+        mzwMapCircle: MzwMapCircle,
+        strokeColors: IntArray,
     ): Bitmap {
-        val bitmapSize = (playMapCircle.radius * 2 + playMapCircle.width * 2).toInt()
+        val bitmapSize = (mzwMapCircle.radius * 2 + mzwMapCircle.width * 2).toInt()
         val positions = FloatArray(strokeColors.size) { i -> i / (strokeColors.size - 1).toFloat() }
 
         // 테두리(stroke) 그라데이션 비트맵 생성
@@ -603,7 +899,7 @@ class ScenarioActivity : AppCompatActivity(),
         // 테두리(stroke)를 그리기 위한 Paint 설정
         val strokePaint = Paint().apply {
             style = Paint.Style.STROKE
-            this.strokeWidth = playMapCircle.width
+            this.strokeWidth = mzwMapCircle.width
             // 그라데이션을 설정합니다.
             val gradient = LinearGradient(
                 0f, 0f, bitmapSize.toFloat(), bitmapSize.toFloat(),
@@ -617,21 +913,21 @@ class ScenarioActivity : AppCompatActivity(),
         // 테두리(stroke) 그리기
         val centerX = bitmapSize / 2f
         val centerY = bitmapSize / 2f
-        strokeCanvas.drawCircle(centerX, centerY, playMapCircle.radius + playMapCircle.width / 2, strokePaint)
+        strokeCanvas.drawCircle(centerX, centerY, mzwMapCircle.radius + mzwMapCircle.width / 2, strokePaint)
 
         // 원의 본체 비트맵 생성 (투명 영역을 유지하기 위해)
-        val areaBitmap = Bitmap.createBitmap((playMapCircle.radius * 2).toInt(), (playMapCircle.radius * 2).toInt(), Bitmap.Config.ARGB_8888)
+        val areaBitmap = Bitmap.createBitmap((mzwMapCircle.radius * 2).toInt(), (mzwMapCircle.radius * 2).toInt(), Bitmap.Config.ARGB_8888)
         val areaCanvas = Canvas(areaBitmap)
 
         // 원의 본체를 그리기 위한 Paint 설정
         val areaPaint = Paint().apply {
-            color = playMapCircle.areaColor
-            alpha = (playMapCircle.areaAlpha * 255).toInt() // alpha 값 조정
+            color = mzwMapCircle.areaColor
+            alpha = (mzwMapCircle.areaAlpha * 255).toInt() // alpha 값 조정
             style = Paint.Style.FILL
         }
 
         // 원의 본체 그리기
-        areaCanvas.drawCircle(playMapCircle.radius, playMapCircle.radius, playMapCircle.radius, areaPaint)
+        areaCanvas.drawCircle(mzwMapCircle.radius, mzwMapCircle.radius, mzwMapCircle.radius, areaPaint)
 
         // 두 비트맵을 합치기 위한 최종 비트맵 생성
         val gradientBitmap = Bitmap.createBitmap(bitmapSize, bitmapSize, Bitmap.Config.ARGB_8888)
@@ -643,8 +939,8 @@ class ScenarioActivity : AppCompatActivity(),
         // 원의 본체 비트맵을 최종 비트맵에 그리기
         canvas.drawBitmap(
             areaBitmap,
-            playMapCircle.width,
-            playMapCircle.width,
+            mzwMapCircle.width,
+            mzwMapCircle.width,
             null
         )
 
@@ -659,117 +955,149 @@ class ScenarioActivity : AppCompatActivity(),
      * @param zIndex 높을 수록 상위
      *
      */
-    private fun addCircle(id: String, strokeColors: IntArray, zIndex: Int, circleItem: PlayMapCircle) {
+    private fun addCircle(id: String, strokeColors: IntArray, zIndex: Int, circleItem: MzwMapCircle) {
         val bitmap = createGradientStrokeBitmap(circleItem, strokeColors)
-        val mapReadyCallback = OnMapReadyCallback { mapboxMap ->
-            mapboxMap.getStyle { style ->
-                val circleItems = playMapView?.circles
+        mzwMapView?.mapboxMap?.getStyle { style ->
+            val circleItems = mzwMapView?.circles
 
-                if (!circleItems.isNullOrEmpty() && circleItems.containsKey(id)) {
+            if (!circleItems.isNullOrEmpty() && circleItems.containsKey(id)) {
 //                    Log.e("Sample_App_User", "addCircle() " + String.format(getString(R.string.exist_marker_id), id))
-                } else {
-                    circleItem.id = id
-                    val symbolLayerId = "symbol-layer-id"
-                    val circleLayerId = "circle$id"
-                    val circleIconId = "circle_icon$id"
+            } else {
+                circleItem.id = id
+                val symbolLayerId = "symbol-layer-id"
+                val circleLayerId = "circle$id"
+                val circleIconId = "circle_icon$id"
 
-                    circleItems?.remove(id)?.apply {
-                        draw_Check = false
-                        playMapView?.apply {
-                            mCalloutViewMap.remove(id)
-                        }
+                circleItems?.remove(id)?.apply {
+                    draw_Check = false
+//                    playMapView?.apply {
+//                        mCalloutViewMap.remove(id)
+//                    }
+                }
+
+                style.run {
+                    removeStyleLayer(circleLayerId)
+                    removeStyleSource(circleLayerId)
+                    removeStyleImage(circleIconId)
+
+                    val feature = Feature.fromGeometry(Point.fromLngLat(circleItem.longitude, circleItem.latitude)).apply {
+                        addStringProperty("key", id)
+                        addStringProperty("circle_id", id)
+                        addStringProperty("zIndex", "$zIndex")
                     }
 
-                    style.run {
-                        removeLayer(circleLayerId)
-                        removeSource(circleLayerId)
-                        removeImage(circleIconId)
+                    addImage(circleIconId, bitmap)
+//                    val source = GeoJsonSource(circleLayerId, feature)
+                    val builder = GeoJsonSource.Builder(circleLayerId)
+                    val source = builder.feature(feature).build()
+                    addSource(source)
 
-                        val feature = Feature.fromGeometry(Point.fromLngLat(circleItem.longitude, circleItem.latitude)).apply {
-                            addStringProperty("key", id)
-                            addStringProperty("circle_id", id)
-                            addStringProperty("zIndex", "$zIndex")
-                        }
+                    // 레이어가 이미 있는지 확인
+                    val existingLayer = style.getLayer(symbolLayerId)
+                    if (existingLayer == null) {
+//                        style.addLayer()
+                        val layer = SymbolLayer(symbolLayerId, circleLayerId)
+                        layer.iconImage(circleIconId)
+                        layer.iconIgnorePlacement(true)
+                        layer.iconAllowOverlap(true)
+                        layer.iconRotationAlignment(IconRotationAlignment.VIEWPORT)
+                        layer.iconSize(
+                            1.0
+//                            Expression.interpolate(
+//                                Expression.exponential(1.0),
+//                                Expression.zoom(),
+//                                Expression.
+//                            )
+                        )
 
-                        addImage(circleIconId, bitmap)
-                        addSource(GeoJsonSource(circleLayerId, feature))
-
-                        // 레이어가 이미 있는지 확인
-                        val existingLayer = style.getLayer(symbolLayerId)
-                        if (existingLayer == null) {
-                            addLayer(
-                                SymbolLayer(symbolLayerId, circleLayerId).withProperties(
-                                    PropertyFactory.iconImage(circleIconId),
-                                    PropertyFactory.iconIgnorePlacement(true),
-                                    PropertyFactory.iconAllowOverlap(true),
-                                    PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_VIEWPORT), // 회전 방지 설정
-                                    PropertyFactory.iconSize(
-                                        Expression.interpolate(
-                                            Expression.exponential(1.0),
-                                            Expression.zoom(),
-                                            Expression.stop(11, 1.0f), // 줌 레벨 11에서 비트맵 원래 크기
-                                            /*Expression.stop(6, 0.5f),  // 줌 레벨 6에서 비트맵 크기의 50%
-                                            Expression.stop(7, 0.6f),  // 줌 레벨 7에서 비트맵 크기의 60%
-                                            Expression.stop(8, 0.7f),  // 줌 레벨 8에서 비트맵 크기의 70%
-                                            Expression.stop(9, 0.8f),  // 줌 레벨 9에서 비트맵 크기의 80%
-                                            Expression.stop(10, 0.9f), // 줌 레벨 10에서 비트맵 크기의 90%
-                                            Expression.stop(11, 1.0f), // 줌 레벨 11에서 비트맵 원래 크기
-                                            Expression.stop(12, 1.1f), // 줌 레벨 12에서 비트맵 크기의 110%
-                                            Expression.stop(13, 1.2f), // 줌 레벨 13에서 비트맵 크기의 120%
-                                            Expression.stop(14, 1.3f), // 줌 레벨 14에서 비트맵 크기의 130%
-                                            Expression.stop(15, 1.4f), // 줌 레벨 15에서 비트맵 크기의 140%
-                                            Expression.stop(16, 1.5f), // 줌 레벨 16에서 비트맵 크기의 150%
-                                            Expression.stop(17, 1.6f), // 줌 레벨 17에서 비트맵 크기의 160%
-                                            Expression.stop(18, 1.7f)  // 줌 레벨 18에서 비트맵 크기의 170%*/
-                                        )
-                                    )
-                                )
-                            )
-                        } else {
-                            addLayerAbove(
-                                SymbolLayer(circleLayerId, circleLayerId).withProperties(
-                                    PropertyFactory.iconImage(circleIconId),
-                                    PropertyFactory.iconIgnorePlacement(true),
-                                    PropertyFactory.iconAllowOverlap(true),
-                                    PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_VIEWPORT), // 회전 방지 설정
-                                    PropertyFactory.iconSize(
-                                        Expression.interpolate(
-                                            Expression.exponential(1.0),
-                                            Expression.zoom(),
-                                            Expression.stop(11, 1.0f), // 줌 레벨 11에서 비트맵 원래 크기
-                                            /*Expression.stop(6, 0.5f),  // 줌 레벨 6에서 비트맵 크기의 50%
-                                            Expression.stop(7, 0.6f),  // 줌 레벨 7에서 비트맵 크기의 60%
-                                            Expression.stop(8, 0.7f),  // 줌 레벨 8에서 비트맵 크기의 70%
-                                            Expression.stop(9, 0.8f),  // 줌 레벨 9에서 비트맵 크기의 80%
-                                            Expression.stop(10, 0.9f), // 줌 레벨 10에서 비트맵 크기의 90%
-                                            Expression.stop(11, 1.0f), // 줌 레벨 11에서 비트맵 원래 크기
-                                            Expression.stop(12, 1.1f), // 줌 레벨 12에서 비트맵 크기의 110%
-                                            Expression.stop(13, 1.2f), // 줌 레벨 13에서 비트맵 크기의 120%
-                                            Expression.stop(14, 1.3f), // 줌 레벨 14에서 비트맵 크기의 130%
-                                            Expression.stop(15, 1.4f), // 줌 레벨 15에서 비트맵 크기의 140%
-                                            Expression.stop(16, 1.5f), // 줌 레벨 16에서 비트맵 크기의 150%
-                                            Expression.stop(17, 1.6f), // 줌 레벨 17에서 비트맵 크기의 160%
-                                            Expression.stop(18, 1.7f)  // 줌 레벨 18에서 비트맵 크기의 170%*/
-                                        )
-                                    )
-                                ),
-                                symbolLayerId
-                            )
-                        }
-
-                        circleItem.draw_Check = true
-                        circleItems?.put(id, circleItem)
+                        style.addLayer(layer)
+//                        addStyleLayer(parameters = , position = null)
+//                        addStyleLayer(
+//                            SymbolLayer(symbolLayerId, circleLayerId).withProperties(
+//                                PropertyFactory.iconImage(circleIconId),
+//                                PropertyFactory.iconIgnorePlacement(true),
+//                                PropertyFactory.iconAllowOverlap(true),
+//                                PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_VIEWPORT), // 회전 방지 설정
+//                                PropertyFactory.iconSize(
+//                                    Expression.interpolate(
+//                                        Expression.exponential(1.0),
+//                                        Expression.zoom(),
+//                                        Expression.stop(11, 1.0f), // 줌 레벨 11에서 비트맵 원래 크기
+//                                        /*Expression.stop(6, 0.5f),  // 줌 레벨 6에서 비트맵 크기의 50%
+//                                        Expression.stop(7, 0.6f),  // 줌 레벨 7에서 비트맵 크기의 60%
+//                                        Expression.stop(8, 0.7f),  // 줌 레벨 8에서 비트맵 크기의 70%
+//                                        Expression.stop(9, 0.8f),  // 줌 레벨 9에서 비트맵 크기의 80%
+//                                        Expression.stop(10, 0.9f), // 줌 레벨 10에서 비트맵 크기의 90%
+//                                        Expression.stop(11, 1.0f), // 줌 레벨 11에서 비트맵 원래 크기
+//                                        Expression.stop(12, 1.1f), // 줌 레벨 12에서 비트맵 크기의 110%
+//                                        Expression.stop(13, 1.2f), // 줌 레벨 13에서 비트맵 크기의 120%
+//                                        Expression.stop(14, 1.3f), // 줌 레벨 14에서 비트맵 크기의 130%
+//                                        Expression.stop(15, 1.4f), // 줌 레벨 15에서 비트맵 크기의 140%
+//                                        Expression.stop(16, 1.5f), // 줌 레벨 16에서 비트맵 크기의 150%
+//                                        Expression.stop(17, 1.6f), // 줌 레벨 17에서 비트맵 크기의 160%
+//                                        Expression.stop(18, 1.7f)  // 줌 레벨 18에서 비트맵 크기의 170%*/
+//                                    )
+//                                )
+//                            )
+//                        )
+                    } else {
+                        val layer = SymbolLayer(circleLayerId, circleLayerId)
+                        layer.iconImage(circleIconId)
+                        layer.iconIgnorePlacement(true)
+                        layer.iconAllowOverlap(true)
+                        layer.iconRotationAlignment(IconRotationAlignment.VIEWPORT)
+                        layer.iconSize(
+                            1.0
+//                            Expression.interpolate(
+//                                Expression.exponential(1.0),
+//                                Expression.zoom()
+//                            )
+                        )
+                        style.addLayerAbove(layer, symbolLayerId)
+//                        addLayerAbove(
+//                            SymbolLayer(circleLayerId, circleLayerId).withProperties(
+//                                PropertyFactory.iconImage(circleIconId),
+//                                PropertyFactory.iconIgnorePlacement(true),
+//                                PropertyFactory.iconAllowOverlap(true),
+//                                PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_VIEWPORT), // 회전 방지 설정
+//                                PropertyFactory.iconSize(
+//                                    Expression.interpolate(
+//                                        Expression.exponential(1.0),
+//                                        Expression.zoom(),
+//                                        Expression.stop(11, 1.0f), // 줌 레벨 11에서 비트맵 원래 크기
+//                                        /*Expression.stop(6, 0.5f),  // 줌 레벨 6에서 비트맵 크기의 50%
+//                                        Expression.stop(7, 0.6f),  // 줌 레벨 7에서 비트맵 크기의 60%
+//                                        Expression.stop(8, 0.7f),  // 줌 레벨 8에서 비트맵 크기의 70%
+//                                        Expression.stop(9, 0.8f),  // 줌 레벨 9에서 비트맵 크기의 80%
+//                                        Expression.stop(10, 0.9f), // 줌 레벨 10에서 비트맵 크기의 90%
+//                                        Expression.stop(11, 1.0f), // 줌 레벨 11에서 비트맵 원래 크기
+//                                        Expression.stop(12, 1.1f), // 줌 레벨 12에서 비트맵 크기의 110%
+//                                        Expression.stop(13, 1.2f), // 줌 레벨 13에서 비트맵 크기의 120%
+//                                        Expression.stop(14, 1.3f), // 줌 레벨 14에서 비트맵 크기의 130%
+//                                        Expression.stop(15, 1.4f), // 줌 레벨 15에서 비트맵 크기의 140%
+//                                        Expression.stop(16, 1.5f), // 줌 레벨 16에서 비트맵 크기의 150%
+//                                        Expression.stop(17, 1.6f), // 줌 레벨 17에서 비트맵 크기의 160%
+//                                        Expression.stop(18, 1.7f)  // 줌 레벨 18에서 비트맵 크기의 170%*/
+//                                    )
+//                                )
+//                            ),
+//                            symbolLayerId
+//                        )
                     }
+
+                    circleItem.draw_Check = true
+                    circleItems?.put(id, circleItem)
                 }
             }
         }
-
-        playMapView?.apply {
-            getMapAsync(mapReadyCallback)
-        }
     }
 
-    private fun searchRouteByOptions(startLon: Double, startLat: Double, destLon: Double, destLat: Double) {
+    private fun searchRouteByOptions(
+        startLon: Double,
+        startLat: Double,
+        destLon: Double,
+        destLat: Double,
+    ) {
         MzwTaxiFare.getInstance().searchRouteByOptions(
             context = this,
             request = MzwTaxiFareModel.SearchRequest(
@@ -807,16 +1135,17 @@ class ScenarioActivity : AppCompatActivity(),
         ) { response ->
             response?.let {
                 val label = it.reverseLabel
-                if(!it.reverseLabel.isNullOrEmpty()) {
+                if (!it.reverseLabel.isNullOrEmpty()) {
                     label?.get(0)?.poiInfo?.let {
                         runOnUiThread {
                             startLocationStrPrefix = "현위치:"
                             binding.tvStart.text = startLocationStrPrefix + "${it.name}"
                             MapSDK.getInstance().setCenterPoint(location.longitude,location.latitude,  false)
                             val bitmap = (AppCompatResources.getDrawable(this, R.drawable.ic_point_img) as BitmapDrawable).bitmap
+                            Log.d("hsn", "onSuccessGetLastLocation setIcon locationPoint: ${mzwMapView?.locationPoint}")
                             MapSDK.getInstance().setIcon(bitmap)
-                            val playMapPoint = PlayMapPoint(location.latitude, location.longitude)
-                            MapSDK.getInstance().setIconLocationPoint(playMapPoint)
+                            val mzwMapPoint = MzwMapPoint(location.latitude, location.longitude)
+                            MapSDK.getInstance().setIconLocationPoint(mzwMapPoint)
                             MapSDK.getInstance().setIconVisibility(true)
                         }
                     }
@@ -830,19 +1159,19 @@ class ScenarioActivity : AppCompatActivity(),
     }
 
     override fun onLocationUpdated(location: Location) {
-        if(playMapView?.initFlag == true) {
+//        if(mzwMapView?.initFlag == true) {
             Log.d("Sample_App_User", "onLocationUpdated() lat, lng= ${location.latitude}, ${location.longitude}, ${location.bearing}")
             MapSDK.getInstance().setLocationPoint(location.longitude, location.latitude)
-
-            // FIXME jjyang 현재위치 아이콘 앵글 테스트
+        Log.d("hsn", "mapView locationPoint: ${mzwMapView?.locationPoint}")
+        // FIXME jjyang 현재위치 아이콘 앵글 테스트
 //            MapSDK.getInstance().setIconAngleTest(location.bearing)
-        }
+//        }
     }
 
     /**
      * 스크롤 멈춤 이벤트
      */
-    override fun onDisableScrollWithZoomLevelEvent(zoom: Float, centerPoint: PlayMapPoint) {
+    override fun onDisableScrollWithZoomLevelEvent(zoom: Float, centerPoint: MzwMapPoint) {
         Log.d("Sample_App_User", "onDisableScrollWithZoomLevelEvent()")
         getAddressFromReverseGeocoding(centerPoint.latitude.toString(), centerPoint.longitude.toString(), "A03")
         viewType.isStart {
@@ -850,41 +1179,46 @@ class ScenarioActivity : AppCompatActivity(),
         }
     }
 
-    override fun onEnableScrollWithZoomLevelEvent(zoom: Float, centerPoint: PlayMapPoint) {
+    override fun onEnableScrollWithZoomLevelEvent(zoom: Float, centerPoint: MzwMapPoint) {
         viewType.isStart {
             startLocationStrPrefix = ""
         }
     }
-
-    override fun onMapInitEvent(zoom: Int, point: PlayMapPoint?) {
-        Log.d("Sample_App_User", "onMapInitEvent [zoom= $zoom, point= ${point?.latitude}, ${point?.longitude}]")
-
-        MapSDK.getInstance().setMapRotate(true)
-        //FIXME jjyang Border에 그라데이션 적용된 Circle을 그리는 테스트
-//        addCirclesTest()
-    }
-
+//
+//    override fun onMapInitEvent(zoom: Int, point: PlayMapPoint?) {
+//        Log.d("Sample_App_User", "onMapInitEvent [zoom= $zoom, point= ${point?.latitude}, ${point?.longitude}]")
+//
+//        MapSDK.getInstance().setMapRotate(true)
+//        //FIXME jjyang Border에 그라데이션 적용된 Circle을 그리는 테스트
+////        addCirclesTest()
+//    }
+//
     override fun onZoomLevelChangeEvent(zoom: Int) {
         Log.d("Sample_App_User", "onZoomLevelChangeEvent [zoom= $zoom]")
     }
 
     override fun search(error: Throwable) {
-        when(error) {
+        when (error) {
             SearchError.internalServerError -> {
                 Log.d("Sample_App_User", "경로 탐색 오류")
             }
+
             SearchError.deviceNetworkError -> {
                 Log.d("Sample_App_User", "스마트폰 인터넷이 연결되어 있지 않음")
             }
+
             SearchError.sendRouteDataError -> {
                 Log.d("Sample_App_User", "파라미터 오류")
             }
+
             SearchError.receiveRouteDataError -> {
                 Log.d("Sample_App_User", "수신 경로 데이터 오류")
             }
+
             SearchError.closeDestinationError -> {
                 Log.d("Sample_App_User", "목적지 까지의 거리가 너무 가깝습니다.")
             }
+
             SearchError.timeoutError -> {
                 Log.d("Sample_App_User", "서버 연결 타임아웃 오류")
             }
@@ -904,7 +1238,7 @@ class ScenarioActivity : AppCompatActivity(),
         val convertComma = DecimalFormat("###,###")
 
         response.keys.forEach { searchOption ->
-            val polyLine = PlayMapPolyLine()
+            val polyLine = MzwMapPolyLine()
             polyLine.lineColor = Color.parseColor("#6648FF")
             polyLine.outLineColor = Color.parseColor("#6648FF")
             polyLine.lineAlpha = 1f
@@ -943,18 +1277,21 @@ class ScenarioActivity : AppCompatActivity(),
             }
 
             item?.route?.VertexArray?.forEach { data ->
-                polyLine.addLinePoint(PlayMapPoint(data.dY, data.dX))
+                polyLine.addLinePoint(MzwMapPoint(data.dY, data.dX))
             }
 
-            playMapView?.run {
+            mzwMapView?.run {
+                Log.d("hsn", "polyline id: route_${searchOption}")
                 this.addPolyLine("route_${searchOption}", polyLine)
+                Log.d("hsn", "polyLine: ${polyLine.lineColor}, ${polyLine.outLineColor}, ${polyLine.width}, ${polyLine.outLineWidth}")
+                polyLine.outLineWidth = 8f
             }?: run {
                 Log.d("Sample_App_User", "Tmap View가 없음.")
             }
 
             runOnUiThread {
                 binding.layoutSearchRouteViewTypeBottom.visibility = View.VISIBLE
-                playMapView!!.setMapBounds(polyLine.linePoint, 1000, 300)
+                mzwMapView!!.setMapBounds(polyLine.linePoint, 1000, 300)
             }
 
             // 소통정보를 그리고자 하는 경로 옵션의 Route 정보를 따로 저장해 두기 위함.
@@ -967,8 +1304,8 @@ class ScenarioActivity : AppCompatActivity(),
         val startPointX = response[response.keys.first()]?.route?.VertexArray?.first()?.dX
         val startPointY = response[response.keys.first()]?.route?.VertexArray?.first()?.dY
         Log.d("Sample_App_User", "search data startPoint ${startPointY}, $startPointX")
-        val startMarker = PlayMapMarker()
-        startMarker.mapPoint = PlayMapPoint(startPointY!!, startPointX!!)
+        val startMarker = MzwMapMarker()
+        startMarker.mapPoint = MzwMapPoint(startPointY!!, startPointX!!)
         val startIcon = (AppCompatResources.getDrawable(this@ScenarioActivity, R.drawable.start_point) as BitmapDrawable).bitmap
         startMarker.icon = startIcon
         startMarker.position = "bottom"
@@ -978,8 +1315,8 @@ class ScenarioActivity : AppCompatActivity(),
         val endPointX = response[response.keys.first()]?.route?.VertexArray?.last()?.dX
         val endPointY = response[response.keys.first()]?.route?.VertexArray?.last()?.dY
         Log.d("Sample_App_User", "search data endPoint ${endPointY}, $endPointX")
-        val endMarker = PlayMapMarker()
-        endMarker.mapPoint = PlayMapPoint(endPointY!!, endPointX!!)
+        val endMarker = MzwMapMarker()
+        endMarker.mapPoint = MzwMapPoint(endPointY!!, endPointX!!)
         val endIcon = (AppCompatResources.getDrawable(this@ScenarioActivity, R.drawable.ico_end_ny) as BitmapDrawable).bitmap
         val ee = Bitmap.createScaledBitmap(endIcon, 100, 100, true)
         endMarker.icon = ee
@@ -990,37 +1327,36 @@ class ScenarioActivity : AppCompatActivity(),
 
     @Deprecated("search 사용으로 대체", ReplaceWith("Use search"))
     override fun searchRouteCallback(nStatus: Int) {
-        
+
     }
 
     fun ViewType.isStart(func: () -> Unit) {
-        if(this == ViewType.StartPosition) {
+        if (this == ViewType.StartPosition) {
             func()
         }
     }
 
     fun ViewType.isDest(func: () -> Unit) {
-        if(this == ViewType.DestPosition) {
+        if (this == ViewType.DestPosition) {
             func()
         }
     }
 
     fun ViewType.isSearchRoute(func: () -> Unit) {
-        if(this == ViewType.SearchRoute) {
+        if (this == ViewType.SearchRoute) {
             func()
         }
     }
 
-    override fun onMarkerClickEvent(markerItem: PlayMapMarker) {
+    override fun onMarkerClickEvent(markerItem: MzwMapMarker) {
         val id = markerItem.id
         Log.d("Sample_App_User", "onMarkerClickEvent id= $id")
         runOnUiThread {
             binding.tvEventMsg.text = "선택한 마커 ID: $id"
 
             // 코나아이 시나리오 예시: 코나아이에서 마커 클릭 이벤트를 받았을 때 마커를 교체한다 합니다...
-            /*MapSDK.getInstance().removeMarkerItem(id)
-
-            val endMarker = PlayMapMarker()
+            MapSDK.getInstance().removeMarkerItem(id)
+            val endMarker = MzwMapMarker()
             endMarker.mapPoint = markerItem.mapPoint
             val endIcon = (AppCompatResources.getDrawable(this@ScenarioActivity, R.drawable.ico_end_ny) as BitmapDrawable).bitmap
             val ee = Bitmap.createScaledBitmap(endIcon, 100, 100, true)
@@ -1028,7 +1364,7 @@ class ScenarioActivity : AppCompatActivity(),
             endMarker.position = "center"
             endMarker.zIndex = 10
 
-            MapSDK.getInstance().addMarkerItem(id+"_replace", endMarker)*/
+            MapSDK.getInstance().addMarkerItem(id+"_replace", endMarker)
         }
     }
 
@@ -1129,5 +1465,13 @@ class ScenarioActivity : AppCompatActivity(),
     override fun onResume() {
         super.onResume()
         MapSDK.getInstance().onResume()
+=======
+    override fun onInfoWindowClickEvent(mzwMapMarker: MzwMapMarker) {
+        Log.d("hsn", "onInfoWindowClickEvent, marker: ${mzwMapMarker}")
+    }
+
+    override fun onCustomLayerClickEvent(id: String) {
+        Log.d("hsn", "onCustomLayerClickEvent, id: ${id}")
+>>>>>>> Stashed changes
     }
 }

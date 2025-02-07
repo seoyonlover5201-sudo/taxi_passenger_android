@@ -381,7 +381,6 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
-                        android:fontFamily="@font/playmap_default_ydygo540"
                         android:textStyle="normal"
                         android:textSize="12sp"
                         android:textColor="#ffffff"
@@ -440,7 +439,6 @@
                     android:textColor="@color/black"
                     android:textStyle="normal"
                     android:text="선택한 마커 id"
-                    android:fontFamily="@font/playmap_default_ydygo540"
                     android:textSize="18dp"/>
             </LinearLayout>
         </FrameLayout>
