@@ -18,10 +18,7 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        maven {url = "https://jitpack.io"}
-        maven {
-            url = uri("https://routo.jfrog.io/artifactory/routo-sdk")
-        }
+        maven {url = uri("https://routo.jfrog.io/artifactory/routo-sdk")}
     }
 }
 

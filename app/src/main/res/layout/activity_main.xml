@@ -21,12 +21,12 @@
         </FrameLayout>
 
 
-        <ImageView
-            android:id="@+id/iv_test"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            android:src="@drawable/car"></ImageView>
+<!--        <ImageView-->
+<!--            android:id="@+id/iv_test"-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:visibility="gone"-->
+<!--            android:src="@drawable/compass2"></ImageView>-->
         <!--        <ImageView-->
         <!--            android:id="@+id/iv_lat_lon_point"-->
         <!--            android:layout_width="wrap_content"-->

@@ -8,9 +8,9 @@ import android.util.AttributeSet
 import android.view.ViewTreeObserver
 import android.view.animation.LinearInterpolator
 import androidx.core.content.res.ResourcesCompat
-import kr.co.telecons.mapsdk.PlayMapMarker2
+import kr.co.telecons.mapsdk.MzwMapMarker2
 
-class RippleMarkerSample(context: Context, attrs: AttributeSet? = null): PlayMapMarker2(context, attrs) {
+class RippleMarkerSample(context: Context, attrs: AttributeSet? = null): MzwMapMarker2(context, attrs) {
     private var rippleRadius = 0f
     private var maxRippleRadius = 0f
     private val ripplePaint = Paint(Paint.ANTI_ALIAS_FLAG)
