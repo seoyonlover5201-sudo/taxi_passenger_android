@@ -16,6 +16,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Sample_android_user">
+
+        <meta-data
+            android:name="com.routo.mapsdk.appkey"
+            android:value="b5a9fd6b-fbc8-4a40-a722-1c8b5f86bfa0"/>
+
         <activity
             android:name=".SplashActivity"
             android:exported="true">
@@ -39,5 +44,8 @@
             android:launchMode="singleInstance"
             android:windowSoftInputMode="stateAlwaysVisible|adjustNothing"
             android:theme="@style/Theme.Sample_android_user.SearchActivity"/>
+
+        <activity android:name=".CarAnimateActivity"
+            android:exported="true"/>
     </application>
 </manifest>

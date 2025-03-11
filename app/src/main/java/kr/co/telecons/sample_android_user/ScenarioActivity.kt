@@ -1,5 +1,7 @@
 package kr.co.telecons.sample_android_user
 
+import android.animation.TypeEvaluator
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -16,6 +18,8 @@ import android.graphics.drawable.VectorDrawable
 import android.location.Location
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.DisplayMetrics
 import android.util.Log
 import android.view.View
@@ -32,6 +36,8 @@ import androidx.core.content.ContextCompat
 import com.google.gson.Gson
 import com.mapbox.geojson.Feature
 import com.mapbox.geojson.Point
+import com.mapbox.maps.extension.style.sources.generated.GeoJsonSource
+import com.mapbox.maps.extension.style.sources.getSource
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mapsdk.MapSDK
 import kr.co.telecons.mapsdk.components.MzwMapCircle
@@ -39,6 +45,7 @@ import kr.co.telecons.mapsdk.components.MzwMapMarker
 import kr.co.telecons.mapsdk.components.MzwMapPoint
 import kr.co.telecons.mapsdk.components.MzwMapPolyLine
 import kr.co.telecons.mapsdk.components.MzwMapView
+import kr.co.telecons.mapsdk.model.CarMotionModel
 import kr.co.telecons.mapsdk.model.LatLon
 import kr.co.telecons.mapsdk.model.TMAPAddressInfo
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
@@ -51,6 +58,7 @@ import kr.co.telecons.sample_android_user.listener.OnLocationUpdateListener
 import java.text.DecimalFormat
 import kotlin.properties.Delegates
 import kotlin.random.Random
+import kotlin.concurrent.timer
 
 class ScenarioActivity : AppCompatActivity(),
     OnSearchRouteListener,
@@ -77,7 +85,7 @@ class ScenarioActivity : AppCompatActivity(),
     }
 
     private lateinit var binding: ActivityScenarioBinding
-    private var playMapView: MzwMapView? = null
+    private var mzwMapView: MzwMapView? = null
     private var startLocationStrPrefix = ""
     private var exitTime = 0L
 
@@ -181,7 +189,7 @@ class ScenarioActivity : AppCompatActivity(),
                 MapSDK.getInstance().removeMarkerItem(MARKER_ID_START_POINT)
                 MapSDK.getInstance().removeMarkerItem(MARKER_ID_END_POINT)
 
-                playMapView?.onStart()
+                mzwMapView?.onStart()
             }
             viewType.isDest {
                 val poiModel = Gson().fromJson(intent.getStringExtra(SearchActivity.EXTRA_KEY_POI_MODEL), PoiModel::class.java)
@@ -193,12 +201,12 @@ class ScenarioActivity : AppCompatActivity(),
                 MapSDK.getInstance().removeAllMarkerItem()
                 MapSDK.getInstance().removeAllMzwMapPolyLine()
 
-                playMapView?.onStart()
+                mzwMapView?.onStart()
             }
             viewType.isSearchRoute {
                 Log.d("Sample_App_User", "onNewIntent() isSearchRoute")
                 val start = MzwMapPoint(intent.getDoubleExtra(EXTRA_START_POI_LATITUDE, 0.0), intent.getDoubleExtra(EXTRA_START_POI_LONGITUDE, 0.0))
-                val dest = playMapView?.mapCenterPoint!!
+                val dest = mzwMapView?.mapCenterPoint!!
                 searchRouteByOptions(startLon = start.longitude, startLat = start.latitude, destLon = dest.longitude, destLat = dest.latitude)
             }
         }
@@ -233,19 +241,19 @@ class ScenarioActivity : AppCompatActivity(),
         MapSDK.getInstance().onDestroy()
 //        MapSDK.getInstance().onDestroy()
 //        MzwTaxiFare.getInstance().onDestroy()
-        playMapView = null
+        mzwMapView = null
     }
 
     private fun initMapView() {
         val zoomLevel = 16
-        MapSDK.getInstance().onCreate(this) { isSuccess, mzwMapView ->
+        MapSDK.getInstance().onCreate(this) { isSuccess, mapView ->
             if(!isSuccess) {
                 return@onCreate
             } else {
-                playMapView = mzwMapView
+                mzwMapView = mapView
                 runOnUiThread {
-                    playMapView?.initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, zoomLevel)
-                    binding.layoutMap.addView(playMapView)
+                    mzwMapView?.initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, zoomLevel)
+                    binding.layoutMap.addView(mzwMapView)
                 }
 
                 registerListeners()
@@ -266,7 +274,7 @@ class ScenarioActivity : AppCompatActivity(),
 
     fun getNowLocation(): Location {
         val location = Location("").apply {
-            playMapView?.locationPoint?.let {
+            mzwMapView?.locationPoint?.let {
                 latitude = it.latitude
                 longitude = it.longitude
             }
@@ -278,12 +286,12 @@ class ScenarioActivity : AppCompatActivity(),
     private fun initWidgets() {
         viewType.isStart {
             binding.btnMoveToCurrentLocation.setOnClickListener {
-                Log.d("Sample_App_User", "locationPoint= ${playMapView?.locationPoint}")
+                Log.d("Sample_App_User", "locationPoint= ${mzwMapView?.locationPoint}")
 
 
-                playMapView?.locationPoint?.let {
+                mzwMapView?.locationPoint?.let {
                     startLocationStrPrefix = "현위치:"
-                    playMapView?.setMapCenterPoint(MzwMapPoint(it.latitude, it.longitude), 18, 200)
+                    mzwMapView?.setMapCenterPoint(MzwMapPoint(it.latitude, it.longitude), 18, 200)
                 }
             }
 
@@ -291,8 +299,8 @@ class ScenarioActivity : AppCompatActivity(),
                 if(binding.tvStart.text.isNotEmpty()) {
                     Intent(this, SearchActivity::class.java).apply {
                         putExtra(EXTRA_START_POI_NAME, binding.tvStart.text)
-                        putExtra(EXTRA_START_POI_LATITUDE, playMapView?.mapCenterLatitude)
-                        putExtra(EXTRA_START_POI_LONGITUDE, playMapView?.mapCenterLongitude)
+                        putExtra(EXTRA_START_POI_LATITUDE, mzwMapView?.mapCenterLatitude)
+                        putExtra(EXTRA_START_POI_LONGITUDE, mzwMapView?.mapCenterLongitude)
                         startActivity(this)
                         overridePendingTransition(R.anim.enter, R.anim.exit)
                     }
@@ -306,8 +314,8 @@ class ScenarioActivity : AppCompatActivity(),
                 overridePendingTransition(R.anim.right_to_left, R.anim.left_to_right)
             }
             binding.btnMoveToCurrentLocation2.setOnClickListener {
-                playMapView?.locationPoint?.let {
-                    playMapView?.setMapCenterPoint(it, 16, 200)
+                mzwMapView?.locationPoint?.let {
+                    mzwMapView?.setMapCenterPoint(it, 16, 200)
                 }
             }
             binding.btnSelectDest.setOnClickListener {
@@ -345,7 +353,7 @@ class ScenarioActivity : AppCompatActivity(),
                             northEastLng = 126.883503
                         )
                         marker.mapPoint = MzwMapPoint(randLat, randLng)
-                        val size = playMapView?.markeritems?.size ?: 0//MapSDK.customMarkerItems?.size ?: 0
+                        val size = mzwMapView?.markeritems?.size ?: 0//MapSDK.customMarkerItems?.size ?: 0
                         marker.zIndex = size + 1
                         val id = when(size % 3) {
                             0 -> {
@@ -380,7 +388,7 @@ class ScenarioActivity : AppCompatActivity(),
                         val markerItem2 = RippleMarkerSample(this)
                         val bitmap = (AppCompatResources.getDrawable(this, R.drawable.ico_end_ny) as BitmapDrawable).bitmap
                         markerItem2.setIcon(bitmap)
-                        markerItem2.setMzwMapPoint(playMapView!!.mapCenterPoint)
+                        markerItem2.setMzwMapPoint(mzwMapView!!.mapCenterPoint)
 
                         MapSDK.getInstance().addMarkerItem2("marker_item_2", markerItem2)
                     }
@@ -423,6 +431,49 @@ class ScenarioActivity : AppCompatActivity(),
                             }
                         }
                     }
+
+                    "마커 이동 애니메이션 샘플" -> {
+                        val duration = 3000L
+                        val carIcon = (AppCompatResources.getDrawable(this@ScenarioActivity, R.drawable.car) as BitmapDrawable).bitmap
+                        val testList1 = listOf<CarMotionModel>(
+                            CarMotionModel(carId = "A0001", carIcon = carIcon, point = MzwMapPoint(latitude = 37.479962, longitude = 126.881766)),
+                            CarMotionModel(carId = "A0002", carIcon = carIcon, point = MzwMapPoint(latitude = 37.476698, longitude = 126.883230))
+                        )
+                        val testList2 = listOf<CarMotionModel>(
+                            CarMotionModel(carId = "A0001", carIcon = carIcon, point = MzwMapPoint(latitude = 37.479357, longitude = 126.882044)),
+                            CarMotionModel(carId = "A0002", carIcon = carIcon, point = MzwMapPoint(latitude = 37.478026, longitude = 126.882602))
+                        )
+                        val testList3 = listOf<CarMotionModel>(
+                            CarMotionModel(carId = "A0001", carIcon = carIcon, point = MzwMapPoint(latitude = 37.478575, longitude = 126.882377)),
+                            CarMotionModel(carId = "A0002", carIcon = carIcon, point = MzwMapPoint(latitude = 37.478575, longitude = 126.882377))
+                        )
+                        val testList4 = listOf<CarMotionModel>(
+                            CarMotionModel(carId = "A0001", carIcon = carIcon, point = MzwMapPoint(latitude = 37.478026, longitude = 126.882602)),
+                            CarMotionModel(carId = "A0002", carIcon = carIcon, point = MzwMapPoint(latitude = 37.479357, longitude = 126.882044)),
+                        )
+                        val testList5 = listOf<CarMotionModel>(
+                            CarMotionModel(carId = "A0001", carIcon = carIcon, point = MzwMapPoint(latitude = 37.476698, longitude = 126.883230)),
+                            CarMotionModel(carId = "A0002", carIcon = carIcon, point = MzwMapPoint(latitude = 37.479962, longitude = 126.881766))
+                        )
+
+                        MapSDK.getInstance().startCarMotionMode(duration = duration)
+
+                        var count = 0
+                        timer(period = duration) {
+                            count += 1
+                            when(count) {
+                                1 -> { MapSDK.getInstance().setCarMotionList(testList1) }
+                                2 -> { MapSDK.getInstance().setCarMotionList(testList2) }
+                                3 -> { MapSDK.getInstance().setCarMotionList(testList3) }
+                                4 -> { MapSDK.getInstance().setCarMotionList(testList4) }
+                                5 -> { MapSDK.getInstance().setCarMotionList(testList5) }
+                                else -> {
+                                    MapSDK.getInstance().stopCarMotionMode()
+                                    this.cancel()
+                                }
+                            }
+                        }
+                    }
                 }
                 dialog.dismiss()
             }
@@ -430,6 +481,7 @@ class ScenarioActivity : AppCompatActivity(),
             dialog.show()
         }
     }
+
 
     private fun getRandomLatLngInBounds(southWestLat: Double, southWestLng: Double, northEastLat: Double, northEastLng: Double): Pair<Double, Double> {
         // 위도 범위 내에서 랜덤 위도 생성
@@ -475,7 +527,7 @@ class ScenarioActivity : AppCompatActivity(),
      */
     private fun findNearestRoads(centerPoint: MzwMapPoint) {
         viewType.isStart {
-            MapSDK.getInstance().findNearestRoads(LatLon(centerPoint.latitude, centerPoint.longitude)) { nearestRoadPoint ->
+            MapSDK.getInstance().findTrsNearestRoads(LatLon(centerPoint.latitude, centerPoint.longitude)) { nearestRoadPoint ->
 
                 nearestRoadPoint?.run {
                     if (this.isRoadPassable) {
@@ -498,7 +550,7 @@ class ScenarioActivity : AppCompatActivity(),
         Log.d("Sample_App_User", "clearNearestRoadInstance()")
         MapSDK.getInstance().removeAllMzwMapPolyLine()
         MapSDK.getInstance().removeAllMarkerItem()
-//        playMapView?.apply {
+//        mzwMapView?.apply {
 //            if(markeritems.containsKey(MARKER_ID_CAR)) {
 //                removeMarkerItem(MARKER_ID_CAR)
 //            }
@@ -514,12 +566,13 @@ class ScenarioActivity : AppCompatActivity(),
     private fun drawNearestRoadInstance(point: MzwMapPoint, angle: Float) {
         viewType.isStart {
             MzwMapMarker().apply {
-                binding.layoutStartMarker.visibility = View.VISIBLE
+
+                Handler(mainLooper).post { binding.layoutStartMarker.visibility = View.VISIBLE }
 
                 Log.d("Sample_App_User", "drawNearestRoadInstance() marker point= ${point.latitude}, ${point.longitude}, angle= $angle")
                 val bitmap = (AppCompatResources.getDrawable(this@ScenarioActivity, R.drawable.car) as BitmapDrawable).bitmap
                 val matrix = Matrix()
-                //val bearing = playMapView?.mapboxMap?.cameraPosition?.bearing?.toFloat() ?: 0f
+                //val bearing = mzwMapView?.mapboxMap?.cameraPosition?.bearing?.toFloat() ?: 0f
                 val bearing = 0f
 
                 matrix.postRotate(angle - bearing)
@@ -541,7 +594,7 @@ class ScenarioActivity : AppCompatActivity(),
                 nearestRoadPolyLine.lineWidth = 2f
                 nearestRoadPolyLine.outLineColor = Color.TRANSPARENT
                 nearestRoadPolyLine.pathEffect = arrayOf(2f, 3f)
-                nearestRoadPolyLine.addLinePoint(MzwMapPoint(playMapView?.mapCenterPoint!!.latitude, playMapView?.mapCenterPoint!!.longitude))
+                nearestRoadPolyLine.addLinePoint(MzwMapPoint(mzwMapView?.mapCenterPoint!!.latitude, mzwMapView?.mapCenterPoint!!.longitude))
                 nearestRoadPolyLine.addLinePoint(point)
 
                 nearestRoadPolyLine.linePoint.forEach {
@@ -656,7 +709,7 @@ class ScenarioActivity : AppCompatActivity(),
 //        val bitmap = createGradientStrokeBitmap(circleItem, strokeColors)
 //        val mapReadyCallback = OnMapReadyCallback { mapboxMap ->
 //            mapboxMap.getStyle { style ->
-//                val circleItems = playMapView?.circles
+//                val circleItems = mzwMapView?.circles
 //
 //                if (!circleItems.isNullOrEmpty() && circleItems.containsKey(id)) {
 ////                    Log.e("Sample_App_User", "addCircle() " + String.format(getString(R.string.exist_marker_id), id))
@@ -668,7 +721,7 @@ class ScenarioActivity : AppCompatActivity(),
 //
 //                    circleItems?.remove(id)?.apply {
 //                        draw_Check = false
-//                        playMapView?.apply {
+//                        mzwMapView?.apply {
 //                            mCalloutViewMap.remove(id)
 //                        }
 //                    }
@@ -757,7 +810,7 @@ class ScenarioActivity : AppCompatActivity(),
 //            }
 //        }
 //
-//        playMapView?.apply {
+//        mzwMapView?.apply {
 //            getMapAsync(mapReadyCallback)
 //        }
 //    }
@@ -823,7 +876,7 @@ class ScenarioActivity : AppCompatActivity(),
     }
 
     override fun onLocationUpdated(location: Location) {
-        if(playMapView?.initFlag == true) {
+        if(mzwMapView?.initFlag == true) {
             Log.d("Sample_App_User", "onLocationUpdated() lat, lng= ${location.latitude}, ${location.longitude}, ${location.bearing}")
             MapSDK.getInstance().setLocationPoint(location.longitude, location.latitude)
 
@@ -939,7 +992,7 @@ class ScenarioActivity : AppCompatActivity(),
                 polyLine.addLinePoint(MzwMapPoint(data.dY, data.dX))
             }
 
-            playMapView?.run {
+            mzwMapView?.run {
                 this.addPolyLine("route_${searchOption}", polyLine)
             }?: run {
                 Log.d("Sample_App_User", "Tmap View가 없음.")
@@ -947,7 +1000,7 @@ class ScenarioActivity : AppCompatActivity(),
 
             runOnUiThread {
                 binding.layoutSearchRouteViewTypeBottom.visibility = View.VISIBLE
-                playMapView!!.setMapBounds(polyLine.linePoint, 1000, 300)
+                mzwMapView!!.setMapBounds(polyLine.linePoint, 1000, 300)
             }
 
             // 소통정보를 그리고자 하는 경로 옵션의 Route 정보를 따로 저장해 두기 위함.

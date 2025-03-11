@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import androidx.activity.result.ActivityResultLauncher
 import androidx.core.app.ActivityOptionsCompat
+import kr.co.telecons.mapsdk.components.MzwMapPoint
+import kr.co.telecons.mapsdk.model.CarMotionModel
 
 object DEFINES {
     fun loadAnimation(activity: Activity, enterAnim: Int, exitAnim: Int, getResult: ActivityResultLauncher<Intent>?) {
@@ -12,6 +14,7 @@ object DEFINES {
     }
 
     val MAP_EVENTS = arrayListOf<Map<String, Any>>(
+        mapOf("text" to "마커 이동 애니메이션 샘플"),
         mapOf("text" to "마커 추가"),
         mapOf("text" to "마커 삭제"),
         mapOf("text" to "커스텀 마커 추가"),
@@ -23,4 +26,6 @@ object DEFINES {
         mapOf("text" to "PlayMapMarker 가져오기"),
         mapOf("text" to "PlayMapMarker2 가져오기")
     )
+
+
 }

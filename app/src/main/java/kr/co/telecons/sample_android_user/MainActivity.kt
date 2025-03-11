@@ -118,11 +118,12 @@ class MainActivity : AppCompatActivity(),
 
     private fun initMapView() {
 
-        MapSDK.getInstance().onCreate(this) { isSuccess, mzwMapView ->
+        MapSDK.getInstance().onCreate(this) { isSuccess, mapview ->
             if (!isSuccess) {
                 // 인증 실패
             }
 
+            mzwMapView = mapview
             mzwMapView?.apply {
                 registListener()
                 initWidgets()

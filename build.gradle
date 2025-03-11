@@ -18,7 +18,15 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        maven {url = uri("https://routo.jfrog.io/artifactory/routo-sdk")}
+
+        maven {
+            url = uri("https://routo.jfrog.io/artifactory/routo-sdk")
+            credentials {
+                username = "routo-user"
+                password =  "cmVmdGtuOjAxOjAwMDAwMDAwMDA6N3JyN041b1AzOW1sa1JpWGROM0FSQWVyOXRB"
+            }
+        }
+
     }
 }
 

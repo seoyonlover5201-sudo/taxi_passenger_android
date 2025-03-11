@@ -92,7 +92,8 @@ class SplashActivity: AppCompatActivity() {
             FusedLocationProvider.getInstance(this)
 
             Handler(Looper.getMainLooper()).postDelayed({
-                startActivity(Intent(this, MainActivity::class.java))
+//                startActivity(Intent(this, CarAnimateActivity::class.java))
+                startActivity(Intent(this, ScenarioActivity::class.java))
                 overridePendingTransition(0, 0)
 //                finish()
             }, 1000)

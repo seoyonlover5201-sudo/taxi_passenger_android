@@ -74,7 +74,7 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.3.0'
 
 
-    implementation 'kr.co.telecons.mzwtaxifare:MzwTaxiFareLib-release_2.1.0:2.1.0@aar'
+    implementation 'kr.co.telecons.mzwtaxifare:MzwTaxiFareLib-release_2.1.0.006:2.1.0.006@aar'
     implementation ("com.routo.mapsdk.routosdk:routo-mapsdk:1.6.1")
     implementation ("com.facebook.soloader:soloader:0.10.5")
     implementation ("com.squareup.retrofit2:retrofit:2.9.0")
