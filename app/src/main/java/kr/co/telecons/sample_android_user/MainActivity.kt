@@ -400,7 +400,7 @@ class MainActivity : AppCompatActivity(),
                 carType = MzwTaxiFareModel.CarType.small,
                 oilType = MzwTaxiFareModel.OilType.lpg,
                 hipass = MzwTaxiFareModel.Hipass.use,
-                areaCode = MzwTaxiFareModel.AreaCode.cheonan,
+                areaCode = 3417,
                 expectedFareType = ExpectedFareType.NONE
             ),
             onSearchRouteListener = this

@@ -410,6 +410,32 @@
                     android:layout_height="53dp"
                     android:background="@drawable/ico_end_ny"/>
             </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:layout_marginBottom="30dp">
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/voc_prev"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Prev"/>
+                <TextView
+                    android:id="@+id/voc_current"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textAlignment="center"
+                    android:text="0/10"></TextView>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/voc_next"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Next"/>
+            </LinearLayout>
+
         </FrameLayout>
         <FrameLayout
             android:id="@+id/layout_map_event"

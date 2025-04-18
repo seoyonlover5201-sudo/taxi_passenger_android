@@ -88,6 +88,7 @@ class ScenarioActivity : AppCompatActivity(),
     private var mzwMapView: MzwMapView? = null
     private var startLocationStrPrefix = ""
     private var exitTime = 0L
+    private var vocPointIndex = 0
 
     private var viewType : ViewType by Delegates.observable(ViewType.StartPosition) { _, _, newValue ->
         when(newValue) {
@@ -480,8 +481,234 @@ class ScenarioActivity : AppCompatActivity(),
             dialog.window!!.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             dialog.show()
         }
+        checkVoc()
     }
 
+    private fun checkVoc() {
+        mzwMapView?.apply {
+            val polyLine = MzwMapPolyLine()
+            polyLine.addLinePoint(MzwMapPoint( 37.450801849365234, 126.64879608154297))
+            polyLine.addLinePoint(MzwMapPoint( 37.451026916503906, 126.64867401123047))
+            polyLine.addLinePoint(MzwMapPoint( 37.45121765136719, 126.64856719970703))
+            polyLine.addLinePoint(MzwMapPoint(37.4512939453125, 126.64852905273438))
+            polyLine.addLinePoint(MzwMapPoint( 37.451358795166016, 126.64849090576172))
+            polyLine.addLinePoint(MzwMapPoint( 37.45138931274414, 126.64847564697266))
+            polyLine.addLinePoint(MzwMapPoint( 37.45146179199219,126.6484375))
+            polyLine.addLinePoint(MzwMapPoint( 37.45159149169922, 126.64836883544922))
+            polyLine.addLinePoint(MzwMapPoint( 37.45174026489258, 126.6482925415039))
+            polyLine.addLinePoint(MzwMapPoint( 37.45193862915039, 126.64820098876953))
+            polyLine.addLinePoint(MzwMapPoint( 37.45195388793945,126.648193359375))
+            polyLine.addLinePoint(MzwMapPoint( 37.45249938964844, 126.64791107177734))
+            polyLine.addLinePoint(MzwMapPoint( 37.452789306640625, 126.64788818359375))
+            polyLine.addLinePoint(MzwMapPoint( 37.453067779541016, 126.64802551269531))
+            polyLine.addLinePoint(MzwMapPoint( 37.45332336425781,126.648193359375))
+            polyLine.addLinePoint(MzwMapPoint( 37.45356369018555, 126.6483383178711))
+            polyLine.addLinePoint(MzwMapPoint( 37.45382308959961, 126.64849853515625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45398712158203, 126.64860534667969))
+            polyLine.addLinePoint(MzwMapPoint( 37.454017639160156, 126.64849853515625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45393371582031, 126.64856719970703))
+            polyLine.addLinePoint(MzwMapPoint( 37.45378494262695, 126.64847564697266))
+            polyLine.addLinePoint(MzwMapPoint( 37.45358657836914, 126.64835357666016))
+            polyLine.addLinePoint(MzwMapPoint( 37.45332336425781, 126.64818572998047))
+            polyLine.addLinePoint(MzwMapPoint( 37.45304870605469, 126.64801788330078))
+            polyLine.addLinePoint(MzwMapPoint( 37.452796936035156, 126.64788818359375))
+            polyLine.addLinePoint(MzwMapPoint( 37.45256423950195, 126.64788818359375))
+            polyLine.addLinePoint(MzwMapPoint( 37.452415466308594, 126.64794158935547))
+            polyLine.addLinePoint(MzwMapPoint( 37.45238494873047, 126.64796447753906))
+            polyLine.addLinePoint(MzwMapPoint( 37.45238494873047, 126.64796447753906))
+            polyLine.addLinePoint(MzwMapPoint( 37.452415466308594, 126.6479721069336))
+            polyLine.addLinePoint(MzwMapPoint(37.4525032043457, 126.64791107177734))
+            polyLine.addLinePoint(MzwMapPoint( 37.45252990722656, 126.64790344238281))
+            polyLine.addLinePoint(MzwMapPoint( 37.45252990722656, 126.64790344238281))
+            polyLine.addLinePoint(MzwMapPoint( 37.45246124267578, 126.6479263305664))
+            polyLine.addLinePoint(MzwMapPoint( 37.452266693115234, 126.64803314208984))
+            polyLine.addLinePoint(MzwMapPoint( 37.452293395996094, 126.64830780029297))
+            polyLine.addLinePoint(MzwMapPoint( 37.45233154296875, 126.64839935302734))
+            polyLine.addLinePoint(MzwMapPoint( 37.452327728271484, 126.64847564697266))
+            polyLine.addLinePoint(MzwMapPoint( 37.45232391357422, 126.64851379394531))
+            polyLine.addLinePoint(MzwMapPoint( 37.45232391357422, 126.64851379394531))
+            polyLine.addLinePoint(MzwMapPoint( 37.45232391357422, 126.64851379394531))
+            polyLine.addLinePoint(MzwMapPoint( 37.45232391357422, 126.64851379394531))
+            polyLine.addLinePoint(MzwMapPoint( 37.45232391357422, 126.64851379394531))
+            polyLine.addLinePoint(MzwMapPoint( 37.45244216918945, 126.64815521240234))
+            polyLine.addLinePoint(MzwMapPoint( 37.45244216918945, 126.6480941772461))
+            polyLine.addLinePoint(MzwMapPoint( 37.45244216918945, 126.6480941772461))
+            polyLine.addLinePoint(MzwMapPoint( 37.45244216918945, 126.6480941772461))
+            polyLine.addLinePoint(MzwMapPoint( 37.45244216918945, 126.6480941772461))
+            polyLine.addLinePoint(MzwMapPoint( 37.452091217041016, 126.64732360839844))
+            polyLine.addLinePoint(MzwMapPoint( 37.452091217041016, 126.64732360839844))
+            polyLine.addLinePoint(MzwMapPoint( 37.452091217041016, 126.64732360839844))
+            polyLine.addLinePoint(MzwMapPoint( 37.452091217041016, 126.64732360839844))
+            polyLine.addLinePoint(MzwMapPoint( 37.452144622802734, 126.6476058959961))
+            polyLine.addLinePoint(MzwMapPoint( 37.45217514038086, 126.64783477783203))
+            polyLine.addLinePoint(MzwMapPoint( 37.45217514038086, 126.64783477783203))
+            polyLine.addLinePoint(MzwMapPoint( 37.45217514038086, 126.64783477783203))
+            polyLine.addLinePoint(MzwMapPoint( 37.452022552490234, 126.64763641357422))
+            polyLine.addLinePoint(MzwMapPoint( 37.45201873779297, 126.64762878417969))
+            polyLine.addLinePoint(MzwMapPoint( 37.45204544067383, 126.64751434326172))
+            polyLine.addLinePoint(MzwMapPoint( 37.45212173461914, 126.64720153808594))
+            polyLine.addLinePoint(MzwMapPoint( 37.452205657958984, 126.64685821533203))
+            polyLine.addLinePoint(MzwMapPoint( 37.45228958129883, 126.64653015136719))
+            polyLine.addLinePoint(MzwMapPoint( 37.45234298706055, 126.64632415771484))
+            polyLine.addLinePoint(MzwMapPoint( 37.452396392822266, 126.6461181640625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45247268676758, 126.64583587646484))
+            polyLine.addLinePoint(MzwMapPoint( 37.452491760253906, 126.64575958251953))
+            polyLine.addLinePoint(MzwMapPoint( 37.452491760253906, 126.64575958251953))
+            polyLine.addLinePoint(MzwMapPoint( 37.452491760253906, 126.64575958251953))
+            polyLine.addLinePoint(MzwMapPoint( 37.45252990722656, 126.64562225341797))
+            polyLine.addLinePoint(MzwMapPoint( 37.45258331298828, 126.64545440673828))
+            polyLine.addLinePoint(MzwMapPoint( 37.45268630981445, 126.6451644897461))
+            polyLine.addLinePoint(MzwMapPoint( 37.452816009521484, 126.64482879638672))
+            polyLine.addLinePoint(MzwMapPoint( 37.452938079833984,126.64453125))
+            polyLine.addLinePoint(MzwMapPoint( 37.45301055908203, 126.64436340332031))
+            polyLine.addLinePoint(MzwMapPoint( 37.45310974121094, 126.64413452148438))
+            polyLine.addLinePoint(MzwMapPoint( 37.45322036743164, 126.64388275146484))
+            polyLine.addLinePoint(MzwMapPoint( 37.453311920166016, 126.64366912841797))
+            polyLine.addLinePoint(MzwMapPoint( 37.453392028808594, 126.64347839355469))
+            polyLine.addLinePoint(MzwMapPoint( 37.45350646972656, 126.64321899414062))
+            polyLine.addLinePoint(MzwMapPoint( 37.45363235473633, 126.64292907714844))
+            polyLine.addLinePoint(MzwMapPoint( 37.45370864868164, 126.64275360107422))
+            polyLine.addLinePoint(MzwMapPoint( 37.45376205444336, 126.64273834228516))
+            polyLine.addLinePoint(MzwMapPoint( 37.45376968383789, 126.64273834228516))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45375061035156,126.642822265625))
+            polyLine.addLinePoint(MzwMapPoint( 37.45389938354492, 126.64274597167969))
+            polyLine.addLinePoint(MzwMapPoint( 37.454044342041016, 126.64265441894531))
+            polyLine.addLinePoint(MzwMapPoint( 37.45411682128906, 126.64249420166016))
+            polyLine.addLinePoint(MzwMapPoint( 37.45415496826172, 126.64241790771484))
+            polyLine.addLinePoint(MzwMapPoint( 37.45425796508789, 126.64219665527344))
+            polyLine.addLinePoint(MzwMapPoint( 37.45431900024414, 126.64205932617188))
+            polyLine.addLinePoint(MzwMapPoint( 37.454368591308594, 126.64195251464844))
+            polyLine.addLinePoint(MzwMapPoint( 37.45443344116211, 126.64180755615234))
+            polyLine.addLinePoint(MzwMapPoint( 37.45448303222656, 126.6417007446289))
+            polyLine.addLinePoint(MzwMapPoint( 37.45454025268555, 126.6415786743164))
+            polyLine.addLinePoint(MzwMapPoint( 37.45454788208008, 126.64156341552734))
+            polyLine.addLinePoint(MzwMapPoint( 37.45454788208008, 126.64156341552734))
+            polyLine.addLinePoint(MzwMapPoint( 37.45454788208008, 126.64156341552734))
+            polyLine.addLinePoint(MzwMapPoint( 37.45454788208008, 126.64156341552734))
+            polyLine.addLinePoint(MzwMapPoint( 37.454437255859375, 126.64119720458984))
+            polyLine.addLinePoint(MzwMapPoint( 37.45442199707031, 126.64118194580078))
+            polyLine.addLinePoint(MzwMapPoint( 37.45442199707031, 126.64118194580078))
+            polyLine.addLinePoint(MzwMapPoint( 37.454322814941406, 126.64132690429688))
+            polyLine.addLinePoint(MzwMapPoint( 37.454307556152344, 126.64134979248047))
+            polyLine.addLinePoint(MzwMapPoint( 37.454307556152344, 126.64134979248047))
+            polyLine.addLinePoint(MzwMapPoint( 37.454307556152344, 126.64134979248047))
+            polyLine.addLinePoint(MzwMapPoint( 37.454307556152344, 126.64134979248047))
+            polyLine.addLinePoint(MzwMapPoint(37.4543571472168, 126.64136505126953))
+            polyLine.addLinePoint(MzwMapPoint( 37.45442581176758, 126.64154052734375))
+            polyLine.addLinePoint(MzwMapPoint( 37.45436096191406, 126.64167785644531))
+            polyLine.addLinePoint(MzwMapPoint( 37.454288482666016, 126.64183807373047))
+            polyLine.addLinePoint(MzwMapPoint( 37.454227447509766, 126.64197540283203))
+            polyLine.addLinePoint(MzwMapPoint( 37.45420455932617, 126.64201354980469))
+            polyLine.addLinePoint(MzwMapPoint( 37.45420455932617, 126.64201354980469))
+            polyLine.addLinePoint(MzwMapPoint( 37.45420455932617, 126.64201354980469))
+            polyLine.addLinePoint(MzwMapPoint( 37.45420455932617, 126.64201354980469))
+            polyLine.addLinePoint(MzwMapPoint( 37.45420455932617, 126.64201354980469))
+            polyLine.addLinePoint(MzwMapPoint( 37.45420455932617, 126.64201354980469))
+            polyLine.addLinePoint(MzwMapPoint( 37.45420455932617, 126.64201354980469))
+            polyLine.addLinePoint(MzwMapPoint( 37.45420455932617, 126.64201354980469))
+            polyLine.addLinePoint(MzwMapPoint( 37.45420455932617, 126.64201354980469))
+            polyLine.addLinePoint(MzwMapPoint( 37.45418930053711, 126.64205169677734))
+            polyLine.addLinePoint(MzwMapPoint( 37.45415496826172, 126.64212799072266))
+            polyLine.addLinePoint(MzwMapPoint(37.4541130065918, 126.64221954345703))
+            polyLine.addLinePoint(MzwMapPoint( 37.45405578613281, 126.64234161376953))
+            polyLine.addLinePoint(MzwMapPoint( 37.45402145385742, 126.64241790771484))
+            polyLine.addLinePoint(MzwMapPoint( 37.45402145385742, 126.64241790771484))
+            polyLine.addLinePoint(MzwMapPoint( 37.453975677490234, 126.64252471923828))
+            polyLine.addLinePoint(MzwMapPoint( 37.45396041870117, 126.64254760742188))
+            polyLine.addLinePoint(MzwMapPoint( 37.453819274902344, 126.64256286621094))
+            polyLine.addLinePoint(MzwMapPoint( 37.453712463378906, 126.64258575439453))
+            polyLine.addLinePoint(MzwMapPoint( 37.453670501708984, 126.64256286621094))
+            polyLine.addLinePoint(MzwMapPoint(37.45361328125, 126.64252471923828))
+            polyLine.addLinePoint(MzwMapPoint( 37.45351791381836, 126.64246368408203))
+            polyLine.addLinePoint(MzwMapPoint(37.4534797668457, 126.6424331665039))
+            polyLine.addLinePoint(MzwMapPoint(37.4534797668457, 126.6424331665039))
+            polyLine.addLinePoint(MzwMapPoint(37.4534797668457, 126.6424331665039))
+            polyLine.addLinePoint(MzwMapPoint(37.4534797668457, 126.6424331665039))
+            polyLine.addLinePoint(MzwMapPoint( 37.45347213745117, 126.6424331665039))
+            polyLine.addLinePoint(MzwMapPoint( 37.453372955322266, 126.64236450195312))
+            polyLine.addLinePoint(MzwMapPoint( 37.453304290771484, 126.64231872558594))
+            polyLine.addLinePoint(MzwMapPoint( 37.45316696166992, 126.64222717285156))
+            polyLine.addLinePoint(MzwMapPoint(37.4531135559082, 126.6421890258789))
+            polyLine.addLinePoint(MzwMapPoint( 37.452816009521484, 126.64199829101562))
+            polyLine.addLinePoint(MzwMapPoint( 37.45268249511719, 126.64191436767578))
+            polyLine.addLinePoint(MzwMapPoint( 37.45257568359375,126.641845703125))
+            polyLine.addLinePoint(MzwMapPoint( 37.452537536621094, 126.64181518554688))
+            polyLine.addLinePoint(MzwMapPoint( 37.452457427978516, 126.6417007446289))
+            polyLine.addLinePoint(MzwMapPoint( 37.45247268676758, 126.64157104492188))
+            polyLine.addLinePoint(MzwMapPoint( 37.45252227783203, 126.64144134521484))
+            polyLine.addLinePoint(MzwMapPoint( 37.45260238647461, 126.64124298095703))
+            polyLine.addLinePoint(MzwMapPoint( 37.45271301269531, 126.64094543457031))
+            polyLine.addLinePoint(MzwMapPoint( 37.45280075073242, 126.64071655273438))
+            polyLine.addLinePoint(MzwMapPoint( 37.45289993286133, 126.6404800415039))
+            polyLine.addLinePoint(MzwMapPoint( 37.45292282104492, 126.64043426513672))
+            polyLine.addLinePoint(MzwMapPoint( 37.45299530029297, 126.6404037475586))
+            polyLine.addLinePoint(MzwMapPoint(37.4532585144043, 126.64037322998047))
+            polyLine.addLinePoint(MzwMapPoint( 37.45327377319336, 126.64038848876953))
+            polyLine.addLinePoint(MzwMapPoint( 37.452972412109375, 126.64031982421875))
+            polyLine.addLinePoint(MzwMapPoint( 37.453025817871094, 126.64020538330078))
+            polyLine.addLinePoint(MzwMapPoint( 37.45308303833008, 126.64008331298828))
+            polyLine.addLinePoint(MzwMapPoint( 37.45313262939453, 126.6399917602539))
+            polyLine.addLinePoint(MzwMapPoint( 37.453182220458984, 126.63990020751953))
+            polyLine.addLinePoint(MzwMapPoint( 37.453250885009766, 126.63976287841797))
+            polyLine.addLinePoint(MzwMapPoint( 37.45332717895508, 126.6396255493164))
+            polyLine.addLinePoint(MzwMapPoint( 37.453392028808594, 126.6395034790039))
+            polyLine.addLinePoint(MzwMapPoint( 37.453495025634766, 126.6393051147461))
+            polyLine.addLinePoint(MzwMapPoint( 37.453548431396484, 126.63921356201172))
+            polyLine.addLinePoint(MzwMapPoint( 37.453548431396484, 126.63920593261719))
+            polyLine.addLinePoint(MzwMapPoint( 37.453548431396484, 126.63920593261719))
+            this.addPolyLine("", polyLine)
+
+
+
+            val startMarker = MzwMapMarker()
+            startMarker.mapPoint = MzwMapPoint(37.450801849365234, 126.64879608154297)
+            startMarker.position = "center"
+            startMarker.icon = (AppCompatResources.getDrawable(this@ScenarioActivity, R.drawable.ic_point_img) as BitmapDrawable).bitmap
+            this.addMarkerItem("startMarker", startMarker)
+
+            val endMarker = MzwMapMarker()
+            endMarker.mapPoint = MzwMapPoint(37.453548431396484, 126.63920593261719)
+            endMarker.icon = (AppCompatResources.getDrawable(this@ScenarioActivity, R.drawable.ico_end_ny) as BitmapDrawable).bitmap
+            this.addMarkerItem("endMarker", endMarker)
+
+            this.setMapBounds(polyLine.linePoint, durationMs = 2, padding = 10)
+
+            binding.vocPrev.setOnClickListener {
+                if(vocPointIndex > 0) {
+                    vocPointIndex -= 1
+                    startMarker.mapPoint = polyLine.linePoint[vocPointIndex]
+                    binding.vocCurrent.text = "$vocPointIndex / ${polyLine.linePoint.size}"
+                }
+            }
+
+            binding.vocNext.setOnClickListener {
+                if(vocPointIndex < polyLine.linePoint.size-1){
+                    vocPointIndex += 1
+                    startMarker.mapPoint = polyLine.linePoint[vocPointIndex]
+                    binding.vocCurrent.text = "$vocPointIndex / ${polyLine.linePoint.size}"
+                }
+
+            }
+        }
+    }
 
     private fun getRandomLatLngInBounds(southWestLat: Double, southWestLng: Double, northEastLat: Double, northEastLng: Double): Pair<Double, Double> {
         // 위도 범위 내에서 랜덤 위도 생성
@@ -527,19 +754,19 @@ class ScenarioActivity : AppCompatActivity(),
      */
     private fun findNearestRoads(centerPoint: MzwMapPoint) {
         viewType.isStart {
-            MapSDK.getInstance().findTrsNearestRoads(LatLon(centerPoint.latitude, centerPoint.longitude)) { nearestRoadPoint ->
-
-                nearestRoadPoint?.run {
-                    if (this.isRoadPassable) {
-                        val carPoint = MzwMapPoint(this.lat, this.lon)
-
-                        drawNearestRoadInstance(carPoint, this.angle.toFloat())
-                    } else {
-                        Log.d("jsjung", "통행 불가 지역 입니다.")
-                    }
-
-                }
-            }
+//            MapSDK.getInstance().findTrsNearestRoads(LatLon(centerPoint.latitude, centerPoint.longitude)) { nearestRoadPoint ->
+//
+//                nearestRoadPoint?.run {
+//                    if (this.isRoadPassable) {
+//                        val carPoint = MzwMapPoint(this.lat, this.lon)
+//
+//                        drawNearestRoadInstance(carPoint, this.angle.toFloat())
+//                    } else {
+//                        Log.d("jsjung", "통행 불가 지역 입니다.")
+//                    }
+//
+//                }
+//            }
         }
     }
 
@@ -835,7 +1062,7 @@ class ScenarioActivity : AppCompatActivity(),
                 carType = MzwTaxiFareModel.CarType.small,
                 oilType = MzwTaxiFareModel.OilType.lpg,
                 hipass = MzwTaxiFareModel.Hipass.use,
-                areaCode = MzwTaxiFareModel.AreaCode.cheonan,
+                areaCode = 3417,
                 expectedFareType = ExpectedFareType.DO
             ),
             onSearchRouteListener = this
