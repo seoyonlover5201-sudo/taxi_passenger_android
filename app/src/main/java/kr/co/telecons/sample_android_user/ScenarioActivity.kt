@@ -253,7 +253,7 @@ class ScenarioActivity : AppCompatActivity(),
             } else {
                 mzwMapView = mapView
                 runOnUiThread {
-                    mzwMapView?.initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, zoomLevel)
+                    mzwMapView?.initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, zoomLevel.toDouble())
                     binding.layoutMap.addView(mzwMapView)
                 }
 
@@ -292,7 +292,7 @@ class ScenarioActivity : AppCompatActivity(),
 
                 mzwMapView?.locationPoint?.let {
                     startLocationStrPrefix = "현위치:"
-                    mzwMapView?.setMapCenterPoint(MzwMapPoint(it.latitude, it.longitude), 18, 200)
+                    mzwMapView?.setMapCenterPoint(MzwMapPoint(it.latitude, it.longitude), 18.0, 200)
                 }
             }
 
@@ -316,7 +316,7 @@ class ScenarioActivity : AppCompatActivity(),
             }
             binding.btnMoveToCurrentLocation2.setOnClickListener {
                 mzwMapView?.locationPoint?.let {
-                    mzwMapView?.setMapCenterPoint(it, 16, 200)
+                    mzwMapView?.setMapCenterPoint(it, 16.0, 200)
                 }
             }
             binding.btnSelectDest.setOnClickListener {
@@ -481,7 +481,7 @@ class ScenarioActivity : AppCompatActivity(),
             dialog.window!!.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             dialog.show()
         }
-        checkVoc()
+//        checkVoc()
     }
 
     private fun checkVoc() {

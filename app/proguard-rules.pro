@@ -22,3 +22,16 @@
 
 -keep class com.mapbox.** { *; }
 -keep class com.mapbox.maps.module.* { *; }
+
+-dontwarn com.google.auto.value.AutoValue$Builder
+-dontwarn com.google.auto.value.AutoValue
+-dontwarn com.mapbox.annotation.MapboxExperimental
+-dontwarn com.mapbox.auto.value.gson.SerializableJsonElement
+
+-dontwarn sun.misc.**
+-keepattributes *Annotation*
+-keep class io.reactivex.** { *; }
+-keep interface io.reactivex.** { *; }
+-keep class io.reactivex.android.** { *; }
+-keep class com.google.code.gson.** { *; }
+-keep class kr.co.telecons.mapsdk.** {*;}

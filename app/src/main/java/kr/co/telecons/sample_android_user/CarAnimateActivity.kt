@@ -50,7 +50,7 @@ class CarAnimateActivity: AppCompatActivity() {
             if (!isSuccess)
                 return@onCreate
             mzwMapView = mapView
-            mzwMapView?.initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, 16)
+            mzwMapView?.initMap(TELECONS_LATITUDE, TELECONS_LONGITUDE, 16.0)
             binding.layoutMap.addView(mzwMapView)
 
             startLocationUpdate()

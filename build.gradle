@@ -34,8 +34,8 @@ task clean(type: Delete) {
     delete rootProject.buildDir
 }
 
-configurations.all {
-    resolutionStrategy {
-        force 'com.mapbox.maps:android:11.8.0' // Routo SDK 1.6.1이 쓰는 Mapbox 버전 (가장 가능성 높음)
-    }
-}
+//configurations.all {
+//    resolutionStrategy {
+//        force 'com.mapbox.maps:android:11.8.0' // Routo SDK 1.6.1이 쓰는 Mapbox 버전 (가장 가능성 높음)
+//    }
+//}
