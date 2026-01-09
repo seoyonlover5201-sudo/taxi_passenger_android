@@ -1,4 +1,4 @@
-package kr.co.telecons.sample_android_user
+package kr.co.telecons.taxi_passenger_android
 
 import android.Manifest
 import android.content.Intent
@@ -16,7 +16,7 @@ import androidx.appcompat.widget.AppCompatButton
 import androidx.core.app.ActivityCompat
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
-import kr.co.telecons.sample_android_user.fused.FusedLocationProvider
+import kr.co.telecons.taxi_passenger_android.fused.FusedLocationProvider
 
 class SplashActivity: AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

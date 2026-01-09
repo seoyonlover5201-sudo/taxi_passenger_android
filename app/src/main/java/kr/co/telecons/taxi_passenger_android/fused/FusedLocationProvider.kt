@@ -1,4 +1,4 @@
-package kr.co.telecons.sample_android_user.fused
+package kr.co.telecons.taxi_passenger_android.fused
 
 import android.Manifest
 import android.content.Context
@@ -13,7 +13,7 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.LocationSettingsRequest
-import kr.co.telecons.sample_android_user.listener.OnLocationUpdateListener
+import kr.co.telecons.taxi_passenger_android.listener.OnLocationUpdateListener
 
 class FusedLocationProvider {
     private lateinit var fusedLocationProviderClient: FusedLocationProviderClient

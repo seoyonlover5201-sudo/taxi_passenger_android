@@ -1,4 +1,4 @@
-package kr.co.telecons.sample_android_user
+package kr.co.telecons.taxi_passenger_android
 
 import android.animation.ValueAnimator
 import android.content.Context
@@ -10,7 +10,7 @@ import android.view.animation.LinearInterpolator
 import androidx.core.content.res.ResourcesCompat
 import kr.co.telecons.mapsdk.MzwMapMarker2
 
-class ExpectedTimeMarker(context: Context, attrs: AttributeSet? = null): MzwMapMarker2(context, attrs) {
+class RippleMarkerSample(context: Context, attrs: AttributeSet? = null): MzwMapMarker2(context, attrs) {
     private var rippleRadius = 0f
     private var maxRippleRadius = 0f
     private val ripplePaint = Paint(Paint.ANTI_ALIAS_FLAG)

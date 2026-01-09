@@ -1,4 +1,4 @@
-package kr.co.telecons.sample_android_user
+package kr.co.telecons.taxi_passenger_android
 
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -11,7 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import kr.co.telecons.sample_android_user.databinding.ItemSearchKeywordResultBinding
+import kr.co.telecons.taxi_passenger_android.databinding.ItemSearchKeywordResultBinding
 
 class SearchKeywordResultAdapter(val itemList : MutableList<PoiModel>) : RecyclerView.Adapter<SearchKeywordResultAdapter.SearchKeywordResultViewHolder>()
 {

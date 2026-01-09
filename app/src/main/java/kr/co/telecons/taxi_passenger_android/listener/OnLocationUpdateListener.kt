@@ -1,4 +1,4 @@
-package kr.co.telecons.sample_android_user.listener
+package kr.co.telecons.taxi_passenger_android.listener
 
 import android.location.Location
 

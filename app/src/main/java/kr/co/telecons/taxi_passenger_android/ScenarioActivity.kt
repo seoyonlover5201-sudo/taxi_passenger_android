@@ -1,7 +1,5 @@
-package kr.co.telecons.sample_android_user
+package kr.co.telecons.taxi_passenger_android
 
-import android.animation.TypeEvaluator
-import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -19,7 +17,6 @@ import android.location.Location
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.os.Looper
 import android.util.DisplayMetrics
 import android.util.Log
 import android.view.View
@@ -34,10 +31,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import com.google.gson.Gson
-import com.mapbox.geojson.Feature
-import com.mapbox.geojson.Point
-import com.mapbox.maps.extension.style.sources.generated.GeoJsonSource
-import com.mapbox.maps.extension.style.sources.getSource
 import kr.co.telecons.exception.SearchError
 import kr.co.telecons.mapsdk.MapSDK
 import kr.co.telecons.mapsdk.components.MzwMapCircle
@@ -52,9 +45,9 @@ import kr.co.telecons.mzwtaxifarelib.MzwTaxiFare
 import kr.co.telecons.mzwtaxifarelib.MzwTaxiFareModel
 import kr.co.telecons.mzwtaxifarelib.beans.ExpectedFareType
 import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
-import kr.co.telecons.sample_android_user.databinding.ActivityScenarioBinding
-import kr.co.telecons.sample_android_user.fused.FusedLocationProvider
-import kr.co.telecons.sample_android_user.listener.OnLocationUpdateListener
+import kr.co.telecons.taxi_passenger_android.databinding.ActivityScenarioBinding
+import kr.co.telecons.taxi_passenger_android.fused.FusedLocationProvider
+import kr.co.telecons.taxi_passenger_android.listener.OnLocationUpdateListener
 import java.text.DecimalFormat
 import kotlin.properties.Delegates
 import kotlin.random.Random
@@ -754,19 +747,19 @@ class ScenarioActivity : AppCompatActivity(),
      */
     private fun findNearestRoads(centerPoint: MzwMapPoint) {
         viewType.isStart {
-//            MapSDK.getInstance().findTrsNearestRoads(LatLon(centerPoint.latitude, centerPoint.longitude)) { nearestRoadPoint ->
-//
-//                nearestRoadPoint?.run {
-//                    if (this.isRoadPassable) {
-//                        val carPoint = MzwMapPoint(this.lat, this.lon)
-//
-//                        drawNearestRoadInstance(carPoint, this.angle.toFloat())
-//                    } else {
-//                        Log.d("jsjung", "통행 불가 지역 입니다.")
-//                    }
-//
-//                }
-//            }
+            MapSDK.getInstance().findNearestRoads(LatLon(centerPoint.latitude, centerPoint.longitude)) { nearestRoadPoint ->
+
+                nearestRoadPoint?.run {
+                    if (this.isRoadPassable) {
+                        val carPoint = MzwMapPoint(this.lat, this.lon)
+
+                        drawNearestRoadInstance(carPoint, this.angle.toFloat())
+                    } else {
+                        Log.d("jsjung", "통행 불가 지역 입니다.")
+                    }
+
+                }
+            }
         }
     }
 

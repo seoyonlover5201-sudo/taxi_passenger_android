@@ -1,4 +1,4 @@
-package kr.co.telecons.sample_android_user
+package kr.co.telecons.taxi_passenger_android
 
 import android.content.Intent
 import android.graphics.Bitmap
@@ -26,8 +26,6 @@ import kr.co.telecons.mzwtaxifarelib.MzwTaxiFareModel
 import kr.co.telecons.mzwtaxifarelib.beans.ExpectedFareType
 import kr.co.telecons.mzwtaxifarelib.beans.TaxiCostInfo
 import kr.co.telecons.mzwtaxifarelib.listener.OnSearchRouteListener
-import kr.co.telecons.sample_android_user.ScenarioActivity.Companion.TELECONS_LATITUDE
-import kr.co.telecons.sample_android_user.ScenarioActivity.Companion.TELECONS_LONGITUDE
 
 
 class MainActivity : AppCompatActivity(),

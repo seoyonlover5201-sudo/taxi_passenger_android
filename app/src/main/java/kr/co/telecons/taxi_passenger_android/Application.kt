@@ -1,4 +1,4 @@
-package kr.co.telecons.sample_android_user
+package kr.co.telecons.taxi_passenger_android
 
 import android.content.Context
 import androidx.multidex.MultiDex

@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace "kr.co.telecons.sample_android_user"
+    namespace 'kr.co.telecons.taxi_passenger_android'
     compileSdk 35
 
     defaultConfig {
-        applicationId "kr.co.telecons.sample_android_user"
+        applicationId "kr.co.telecons.taxi_passenger_android"
         minSdk 23
         targetSdk 35
         versionCode 1

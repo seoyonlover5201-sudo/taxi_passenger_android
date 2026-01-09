@@ -1,4 +1,4 @@
-package kr.co.telecons.sample_android_user
+package kr.co.telecons.taxi_passenger_android
 
 import android.app.Activity
 import android.content.Intent
@@ -21,10 +21,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import kr.co.telecons.mapsdk.MapSDK
-import kr.co.telecons.sample_android_user.ScenarioActivity.Companion.EXTRA_START_POI_LATITUDE
-import kr.co.telecons.sample_android_user.ScenarioActivity.Companion.EXTRA_START_POI_LONGITUDE
-import kr.co.telecons.sample_android_user.ScenarioActivity.Companion.EXTRA_START_POI_NAME
-import kr.co.telecons.sample_android_user.databinding.ActivitySearchBinding
+import kr.co.telecons.taxi_passenger_android.ScenarioActivity.Companion.EXTRA_START_POI_LATITUDE
+import kr.co.telecons.taxi_passenger_android.ScenarioActivity.Companion.EXTRA_START_POI_LONGITUDE
+import kr.co.telecons.taxi_passenger_android.ScenarioActivity.Companion.EXTRA_START_POI_NAME
+import kr.co.telecons.taxi_passenger_android.databinding.ActivitySearchBinding
 
 class SearchActivity: AppCompatActivity() {
     private lateinit var binding: ActivitySearchBinding
